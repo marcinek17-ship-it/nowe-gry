@@ -1,0 +1,54 @@
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      background-color: #050308;
+    }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    
+    .glow-purple { text-shadow: 0 0 15px rgba(168, 85, 247, 0.65); }
+    .glow-gold { text-shadow: 0 0 15px rgba(245, 158, 11, 0.7); }
+    .glow-red { text-shadow: 0 0 15px rgba(239, 68, 68, 0.75); }
+    .glow-sky { text-shadow: 0 0 15px rgba(56, 189, 248, 0.7); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(10, 6, 18, 0.8); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.4); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.8); }
+
+    @keyframes chestShake {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      15% { transform: translateY(-8px) rotate(-6deg) scale(1.08); }
+      30% { transform: translateY(-4px) rotate(6deg) scale(1.12); }
+      45% { transform: translateY(-10px) rotate(-5deg) scale(1.15); }
+      60% { transform: translateY(-6px) rotate(5deg) scale(1.18); }
+      75% { transform: translateY(-14px) rotate(-3deg) scale(1.22); }
+      90% { transform: translateY(-4px) rotate(3deg) scale(1.25); }
+    }
+    .animate-chest-shake {
+      animation: chestShake 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
+
+    @keyframes lootRise {
+      0% { opacity: 0; transform: scale(0.35) translateY(60px); }
+      60% { opacity: 1; transform: scale(1.08) translateY(-10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-loot-rise {
+      animation: lootRise 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .border-tier-common { border-color: #94a3b8; }
+    .border-tier-uncommon { border-color: #22c55e; }
+    .border-tier-rare { border-color: #3b82f6; }
+    .border-tier-epic { border-color: #a855f7; }
+    .border-tier-legendary { border-color: #f59e0b; }
+
+    .glow-tier-common { box-shadow: 0 0 18px rgba(148, 163, 184, 0.3); }
+    .glow-tier-uncommon { box-shadow: 0 0 22px rgba(34, 197, 94, 0.45); }
+    .glow-tier-rare { box-shadow: 0 0 25px rgba(59, 130, 246, 0.55); }
+    .glow-tier-epic { box-shadow: 0 0 30px rgba(168, 85, 247, 0.65); }
+    .glow-tier-legendary { box-shadow: 0 0 35px rgba(245, 158, 11, 0.75); }

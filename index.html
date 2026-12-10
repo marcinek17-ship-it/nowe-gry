@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Soul Weaver: Dark Graveyard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="w-screen h-screen relative bg-[#06040a] text-gray-100 overflow-hidden select-none">
+
+  <!-- MAIN CANVAS -->
+  <canvas id="gameCanvas" class="w-full h-full block bg-black"></canvas>
+
+  <!-- TOP BAR (MENU ONLY) -->
+  <div id="globalTopBar" class="absolute top-3 right-3 z-30 flex items-center gap-2">
+    <div id="topGoldBadge" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900/80 border border-amber-500/60 backdrop-blur-md shadow-lg text-xs font-mono font-bold text-amber-300 transition" title="Soul Gold">
+      <span class="text-sm">🪙</span>
+      <span id="menuGoldDisplay">0</span>
+    </div>
+
+    <button id="btnLangToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/50 backdrop-blur-md text-xs font-cinzel font-bold text-purple-200 transition active:scale-95 shadow-lg">
+      <span id="langFlag">🇬🇧</span>
+      <span id="langCode">EN</span>
+    </button>
+
+    <button id="btnOpenSettings" class="p-2 rounded-xl bg-black/70 hover:bg-purple-950/90 border border-purple-600/50 backdrop-blur-md text-sm text-purple-300 transition active:scale-95 shadow-lg" title="Settings">
+      ⚙️
+    </button>
+  </div>
+
+  <!-- MAIN MENU MODAL -->
+  <div id="menuModal" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-gradient-to-t from-black via-black/85 to-[#0b0816]/90 backdrop-blur-sm">
+    <div class="text-center max-w-xl w-full mb-6 relative">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-950/80 border border-purple-500/50 text-purple-300 text-xs font-cinzel font-bold tracking-widest uppercase mb-3 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
+        <span>⚔️</span>
+        <span data-i18n="menu_subtitle">DARK SURVIVAL ROGUELITE</span>
+      </div>
+      <h1 class="font-cinzel text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-fuchsia-200 to-indigo-300 tracking-wider glow-purple mb-2">
+        SOUL WEAVER
+      </h1>
+      <p class="font-cinzel text-xs sm:text-sm text-purple-300/80 tracking-widest uppercase" data-i18n="menu_sub2">
+        POZIOM 1: PRZEKLĘTY CMENTARZ (05:00 / 500 WROGÓW)
+      </p>
+    </div>
+
+    <!-- Active Hero Card -->
+    <div id="menuEquippedCard" class="w-full max-w-md bg-[#130f24]/90 hover:bg-[#181330]/95 border-2 border-purple-600/60 hover:border-purple-400 rounded-2xl p-3.5 sm:p-4 mb-5 flex items-center justify-between cursor-pointer transition shadow-[0_0_30px_rgba(147,51,234,0.25)] active:scale-98">
+      <div class="flex items-center gap-3">
+        <div id="menuHeroIcon" class="w-12 h-12 rounded-xl bg-purple-950/90 border border-purple-400/60 flex items-center justify-center text-2xl shadow-inner">
+          🧙
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="menuHeroName" class="font-cinzel text-base sm:text-lg font-bold text-gray-100">SHADOW CULTIST</h3>
+            <span id="menuHeroRank" class="text-[10px] font-mono px-2 py-0.5 rounded-full border border-gray-600 bg-gray-900 text-gray-300 font-bold uppercase">COMMON</span>
+          </div>
+          <div class="flex items-center gap-3 mt-1">
+            <span id="menuHeroShards" class="text-xs font-mono font-bold text-fuchsia-300">🔮 0</span>
+            <span id="menuHeroPuzzles" class="text-xs font-mono font-bold text-teal-300">🧩 0</span>
+          </div>
+        </div>
+      </div>
+      <span class="text-xs font-cinzel font-bold text-purple-400 flex items-center gap-1">
+        <span data-i18n="menu_manage">MANAGE</span> ➔
+      </span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="w-full max-w-md flex flex-col gap-2.5">
+      <button id="btnStartGame" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 hover:from-purple-600 hover:via-fuchsia-500 hover:to-indigo-500 text-white font-cinzel font-extrabold text-base tracking-widest shadow-[0_0_30px_rgba(192,38,211,0.5)] border border-purple-300/40 transition active:scale-95 flex items-center justify-center gap-2">
+        <span>⚔️</span>
+        <span data-i18n="btn_enter_graveyard">ROZPOCZNIJ POZIOM 1</span>
+      </button>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnOpenHeroSelect" class="py-2.5 px-2 rounded-xl bg-purple-950/70 hover:bg-purple-900/90 border border-purple-600/50 text-purple-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">🧙</span>
+          <span data-i18n="btn_heroes">HEROES</span>
+        </button>
+
+        <button id="btnOpenVault" class="py-2.5 px-2 rounded-xl bg-sky-950/70 hover:bg-sky-900/90 border border-sky-500/50 text-sky-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">📦</span>
+          <span data-i18n="btn_vault">VAULT</span>
+        </button>
+
+        <button id="btnOpenShop" class="py-2.5 px-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/90 border border-amber-600/50 text-amber-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">⚒️</span>
+          <span data-i18n="btn_forge">FORGE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5 hidden">
+    <!-- Top HUD: XP Bar, Stats & Boss -->
+    <div class="w-full flex flex-col gap-2">
+      <!-- XP Bar -->
+      <div class="w-full flex items-center gap-2 sm:gap-3">
+        <span class="text-xs sm:text-sm font-cinzel font-extrabold text-purple-300 tracking-wider flex-shrink-0">
+          LVL <span id="hudLevel" class="text-white text-base">1</span>
+        </span>
+        <div class="flex-1 h-3 sm:h-3.5 bg-black/75 rounded-full border border-purple-600/40 p-0.5 overflow-hidden backdrop-blur-sm shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+          <div id="hudXpFill" class="h-full bg-gradient-to-r from-purple-700 via-violet-500 to-indigo-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
+        </div>
+        <span id="hudXpText" class="text-[10px] sm:text-[11px] font-mono text-purple-300/80 w-16 text-right flex-shrink-0">0 / 15</span>
+      </div>
+
+      <!-- Top Row Stats -->
+      <div class="flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm font-mono mt-1">
+        <!-- Survival Timer -->
+        <div class="flex items-center gap-2 bg-black/65 px-3 py-1.5 rounded-xl border border-purple-800/50 backdrop-blur-md">
+          <span class="text-purple-400">⏳</span>
+          <span id="hudTimer" class="font-bold text-white tracking-widest text-xs sm:text-base">00:00</span>
+          <span class="text-[10px] text-purple-400 font-cinzel font-bold">/ 05:00</span>
+        </div>
+
+        <!-- Aim Toggle -->
+        <button id="btnQuickAimToggle" class="pointer-events-auto flex items-center gap-1.5 bg-purple-950/80 hover:bg-purple-900 border border-purple-500/70 px-3 py-1.5 rounded-xl text-xs font-cinzel font-bold text-purple-200 shadow-md transition active:scale-95 cursor-pointer" title="Toggle Aim Mode">
+          <span>🎯</span>
+          <span id="hudAimModeText">AUTO-AIM</span>
+        </button>
+
+        <!-- HP Bar -->
+        <div class="flex items-center gap-2 bg-black/65 px-3 py-1.5 rounded-xl border border-red-900/60 backdrop-blur-md">
+          <span class="text-red-500">❤️</span>
+          <div class="w-16 sm:w-28 h-2.5 bg-red-950/80 rounded-full overflow-hidden border border-red-700/40">
+            <div id="hudHpFill" class="h-full bg-gradient-to-r from-red-600 to-rose-400 rounded-full transition-all duration-100" style="width: 100%;"></div>
+          </div>
+          <span id="hudHpText" class="text-[10px] sm:text-[11px] text-red-200">100/100</span>
+        </div>
+
+        <!-- Dynamic Kills Counter & Gold -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-black/65 px-3 py-1.5 rounded-xl border border-purple-800/50 backdrop-blur-md">
+          <div class="flex items-center gap-1 text-amber-300 font-bold">
+            <span>🪙</span>
+            <span id="hudGold">0</span>
+          </div>
+
+          <!-- Dynamic 500 Kills / Boss Flag -->
+          <div class="flex items-center gap-1 text-purple-200 font-bold" title="Horde Target Quota">
+            <span id="hudKillsIcon">💀</span>
+            <span id="hudKills" class="font-mono text-xs sm:text-sm">0 / 500</span>
+          </div>
+
+          <button id="btnInGameSettings" class="pointer-events-auto ml-1 p-1 hover:text-white text-purple-300 transition active:scale-90" title="Settings">
+            ⚙️
+          </button>
+        </div>
+      </div>
+
+      <!-- Boss Bar -->
+      <div id="hudBossBar" class="w-full max-w-xl mx-auto flex flex-col gap-1 items-center bg-black/75 p-2 rounded-xl border border-red-600/70 shadow-[0_0_20px_rgba(239,68,68,0.4)] backdrop-blur-md hidden transition-all">
+        <div class="w-full flex justify-between items-center text-xs font-cinzel font-bold text-red-300 px-1">
+          <span id="bossNameDisplay">👑 MALAKOR, GRAVEYARD ABYSS</span>
+          <span id="bossPhaseText" class="text-[10px] text-amber-400 uppercase">Phase 1</span>
+        </div>
+        <div class="w-full h-3 bg-red-950/90 rounded-full overflow-hidden border border-red-700/50">
+          <div id="bossHpFill" class="h-full bg-gradient-to-r from-red-700 via-rose-500 to-amber-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="w-full flex flex-wrap justify-between items-end gap-2">
+      <div id="hudSpellsDock" class="flex items-center gap-2 bg-black/65 p-2 rounded-2xl border border-purple-800/50 backdrop-blur-md shadow-lg pointer-events-auto"></div>
+
+      <div class="hidden sm:flex flex-col gap-1 bg-black/65 p-2.5 rounded-xl border border-purple-900/40 text-[10px] text-gray-400 font-mono backdrop-blur-md">
+        <div class="flex items-center gap-2"><span class="text-sm">🥩</span> <span class="text-red-300">+35 HP</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">🧲</span> <span class="text-sky-300">Magnes (Obszar 650px)</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">💣</span> <span class="text-amber-300">Bomba (Fala 480px)</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">⏱️</span> <span class="text-indigo-300">Freeze 4s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEROES SELECT MODAL -->
+  <div id="heroSelectModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[94vh] flex flex-col bg-gradient-to-b from-[#13101c] via-[#0c0a13] to-[#06050a] border-2 border-purple-600/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.35)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/50 pb-3 mb-3">
+        <div>
+          <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-violet-300 to-indigo-200 tracking-wider glow-purple flex items-center gap-2">
+            <span>🧙</span>
+            <span data-i18n="hero_select_title">HERO ROSTER</span>
+          </h2>
+          <p class="text-xs text-purple-300/80" data-i18n="hero_select_sub">Sześciu adeptów. Wybierz postać do ekspedycji lub wejdź do Komnaty.</p>
+        </div>
+        <button id="btnCloseHeroSelect" class="py-1.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs tracking-wider border border-gray-700 transition active:scale-95">
+          ✕ <span data-i18n="btn_close">CLOSE</span>
+        </button>
+      </div>
+
+      <div id="heroListContainer" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pr-1 mb-2"></div>
+    </div>
+  </div>
+
+  <!-- HERO SANCTUM MODAL (5-TIER EVOLUTION, SHARDS & PUZZLES) -->
+  <div id="heroSanctumModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[95vh] flex flex-col bg-gradient-to-b from-[#140f24] via-[#0b0817] to-[#05030a] border-2 border-purple-500/80 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.4)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/60 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <button id="btnBackFromSanctum" class="py-1.5 px-3.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-600/50 text-xs font-cinzel font-bold text-purple-200 transition active:scale-95 flex items-center gap-1.5 shadow-md">
+            <span>⬅</span>
+            <span data-i18n="btn_back_roster">POWRÓT</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="sanctumHeroName" class="font-cinzel text-lg sm:text-xl font-extrabold text-gray-100 glow-purple">SHADOW CULTIST</h2>
+              <span id="sanctumRankBadge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-gray-600 bg-gray-900 text-gray-300 font-bold tracking-wider">COMMON</span>
+            </div>
+            <p id="sanctumHeroSub" class="text-xs text-purple-300/80" data-i18n="sanctum_sub">Komnata doskonalenia mocy i ewolucji esencji</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold">
+            <span>🪙</span>
+            <span id="sanctumGoldDisplay">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/80 border border-fuchsia-500/60 text-fuchsia-300 text-xs font-mono font-bold shadow-[0_0_12px_rgba(217,70,239,0.3)]" title="Hero Shards">
+            <span>🔮</span>
+            <span id="sanctumShardsDisplay">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-950/80 border border-teal-500/60 text-teal-300 text-xs font-mono font-bold shadow-[0_0_12px_rgba(20,184,166,0.3)]" title="Hero Puzzles">
+            <span>🧩</span>
+            <span id="sanctumPuzzlesDisplay">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 pr-1">
+        <!-- LEFT COLUMN: INTEGRATED HERO ARMORY -->
+        <div class="md:col-span-6 flex flex-col bg-[#0b0817]/90 border border-purple-800/60 rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2 mb-3">
+            <h3 class="font-cinzel text-sm font-bold text-purple-200 flex items-center gap-2">
+              <span>🛡️</span>
+              <span data-i18n="armory_title">ZBROJOWNIA BOHATERA</span>
+            </h3>
+            <span class="text-[11px] text-purple-400/80 font-mono" id="armoryItemCount">0 przedmiotów</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 mb-3">
+            <button id="btnArmoryFilterAll" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-900 text-white transition active:scale-95 shadow" data-armory-filter="ALL" data-i18n="filter_all">WSZYSTKO</button>
+            <button id="btnArmoryFilterWeapon" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="WEAPON" data-i18n="filter_weapon">⚔️ BROŃ</button>
+            <button id="btnArmoryFilterArmor" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="ARMOR" data-i18n="filter_armor">🛡️ SZATA</button>
+            <button id="btnArmoryFilterRelic" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="RELIC" data-i18n="filter_relic">💍 RELIKT</button>
+          </div>
+
+          <div id="armoryItemList" class="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto space-y-2 pr-1 mb-4"></div>
+
+          <div class="border-t border-purple-900/60 pt-3">
+            <div class="text-[11px] font-cinzel font-bold text-purple-300 mb-2 flex items-center gap-1.5">
+              <span>✨</span>
+              <span data-i18n="armory_active_slots">AKTYWNE WYPOSAŻENIE</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="armoryActiveSlots"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 5 STATS PROGRESSION & EVOLUTION -->
+        <div class="md:col-span-6 flex flex-col justify-between bg-[#0b0817]/90 border border-purple-800/60 rounded-2xl p-4 shadow-inner">
+          <div>
+            <div class="flex items-center justify-between border-b border-purple-900/50 pb-2 mb-3">
+              <h3 class="font-cinzel text-sm font-bold text-purple-200 flex items-center gap-2">
+                <span>📈</span>
+                <span data-i18n="hero_stats_title">ROZWÓJ STATYSTYK BOHATERA</span>
+              </h3>
+              <span id="sanctumPipsCapLabel" class="text-[11px] font-mono text-purple-400/80">(MAKS. 5 KRESEK)</span>
+            </div>
+
+            <div id="sanctumStatsList" class="space-y-3"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-purple-900/60">
+            <div id="sanctumEvolveBanner" class="p-3.5 rounded-xl border flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUL FORGE MODAL -->
+  <div id="shopModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-4xl w-full max-h-[94vh] flex flex-col bg-gradient-to-b from-[#171220] via-[#0e0c16] to-[#07060b] border-2 border-amber-600/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(245,158,11,0.3)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/50 pb-3 mb-3">
+        <div>
+          <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-amber-300 tracking-wider glow-gold flex items-center gap-2">
+            <span>⚒️</span>
+            <span data-i18n="shop_title">SOUL FORGE</span>
+          </h2>
+          <p class="text-xs text-amber-200/70" data-i18n="shop_sub">Transmute gathered souls into eternal power</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-black/70 border border-amber-500/50 px-3.5 py-1.5 rounded-xl text-amber-300 font-mono font-bold text-sm sm:text-base">
+          <span>🪙</span>
+          <span id="shopBankedGold">0</span>
+        </div>
+      </div>
+
+      <div id="shopGrid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-1 mb-3"></div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-purple-900/50">
+        <button id="btnCloseShop" class="py-2.5 px-6 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs sm:text-sm tracking-wider border border-gray-700 transition active:scale-95" data-i18n="btn_back">
+          BACK
+        </button>
+        <button id="btnResetSave" class="py-2 px-3 text-[11px] text-red-400 hover:text-red-300 transition" data-i18n="btn_reset_save">
+          Reset Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREASURE VAULT MODAL (CHESTS & STRICT FUSION 3➔1) -->
+  <div id="vaultModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[95vh] flex flex-col bg-gradient-to-b from-[#101426] via-[#090b16] to-[#04060c] border-2 border-sky-500/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(56,189,248,0.35)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2.5 border-b border-sky-900/60 pb-3 mb-3">
+        <div class="flex items-center gap-3">
+          <div>
+            <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-indigo-300 to-purple-200 tracking-wider flex items-center gap-2">
+              <span>📦</span>
+              <span data-i18n="vault_title">TREASURE VAULT</span>
+            </h2>
+            <p class="text-xs text-sky-300/80" data-i18n="vault_sub">Otwieraj skrzynie ze sprzętem i puzzlami bohaterów</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold">
+            <span>🪙</span>
+            <span id="vaultBankedGold">0</span>
+          </div>
+          <div class="flex bg-black/70 border border-sky-700/60 rounded-xl p-1 text-xs font-cinzel font-bold">
+            <button id="btnTabChests" class="px-3.5 py-1 rounded-lg bg-sky-900/80 text-sky-100 transition active:scale-95 shadow" data-i18n="tab_chests">SKRZYNIE</button>
+            <button id="btnTabFusion" class="px-3.5 py-1 rounded-lg text-gray-400 hover:text-sky-200 transition active:scale-95" data-i18n="tab_fusion">ŁĄCZENIE (3➔1)</button>
+          </div>
+          <button id="btnCloseVault" class="py-1.5 px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs border border-gray-700 transition active:scale-95">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="vaultChestsTab" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-1"></div>
+
+      <div id="vaultFusionTab" class="flex-1 overflow-y-auto hidden flex flex-col p-1">
+        <div class="bg-purple-950/40 border border-purple-800/60 p-3 rounded-xl mb-3 text-xs text-purple-200 flex items-center justify-between">
+          <span data-i18n="fusion_desc">Kuźnia Syntetyczna: Połącz 3 identyczne przedmioty tej samej rangi w 1 egzemplarz wyższego poziomu.</span>
+          <span class="text-amber-300 font-bold font-mono">3 ➔ 1</span>
+        </div>
+        <div id="vaultFusionList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEST REVEAL MODAL (CINEMATIC) -->
+  <div id="chestRevealModal" class="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl hidden" style="z-index: 100;">
+    <div class="max-w-md w-full bg-gradient-to-b from-[#14182e] via-[#0d1021] to-[#060812] border-2 border-sky-400/80 rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(56,189,248,0.5)] relative flex flex-col items-center">
+      <div id="chestRevealGraphic" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-6xl sm:text-7xl mb-4 transition">
+        📦
+      </div>
+      <h3 id="chestRevealTitle" class="font-cinzel text-xl sm:text-2xl font-black text-sky-200 tracking-wider mb-1">
+        CHEST UNSEALED!
+      </h3>
+      <p id="chestRevealSub" class="text-xs text-sky-300/80 mb-3">
+        Zdobyto rynsztunek oraz puzzle adeptów
+      </p>
+
+      <div id="chestRevealCard" class="w-full bg-black/70 border-2 rounded-2xl p-4 flex flex-col items-center mb-3 transition"></div>
+
+      <div id="chestRevealDetails" class="w-full flex flex-col gap-2 mb-4 transition-all duration-300">
+        <div id="chestRevealShards" class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/80 border border-fuchsia-500/60 text-fuchsia-300 font-mono font-bold text-xs shadow-md">
+          <span>🔮</span>
+          <span id="chestRevealShardsText">+25 Odłamków</span>
+        </div>
+        <div id="chestRevealPuzzles" class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-teal-950/80 border border-teal-500/60 text-teal-300 font-mono font-bold text-xs shadow-md">
+          <span>🧩</span>
+          <span id="chestRevealPuzzlesText">+12 Puzzli rozlosowanych do kolekcji</span>
+        </div>
+      </div>
+
+      <div id="chestRevealButtons" class="w-full grid grid-cols-2 gap-3 transition-all duration-300">
+        <button id="btnClaimChestLoot" class="py-3 px-4 rounded-xl bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-white font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md">
+          <span data-i18n="btn_claim_loot">ZABIERZ ŁUP</span>
+        </button>
+
+        <button id="btnOpenAgainChest" class="py-3 px-4 rounded-xl font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md border">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL UP MODAL -->
+  <div id="levelUpModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-2xl w-full bg-gradient-to-b from-[#18102a] via-[#0e0a1b] to-[#080512] border-2 border-purple-500/80 rounded-3xl p-5 sm:p-7 shadow-[0_0_70px_rgba(168,85,247,0.5)] flex flex-col items-center">
+      <div class="text-center mb-4">
+        <span class="text-xs font-cinzel font-bold text-fuchsia-400 tracking-widest uppercase">SOUL ASCENSION</span>
+        <h2 class="font-cinzel text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-fuchsia-200 to-indigo-200 glow-purple">
+          CHOOSE AN EMPOWERMENT
+        </h2>
+        <p class="text-xs text-purple-300/80" data-i18n="levelup_sub">Wybierz jedno z 3 mistycznych wzmocnień na tę wyprawę</p>
+      </div>
+
+      <div id="levelUpCardsContainer" class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+      <button id="btnRerollLevelUp" class="py-2.5 px-6 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/60 text-purple-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex items-center gap-2 shadow-lg">
+        <span>🎲</span>
+        <span data-i18n="btn_reroll">PRZETASUJ KARTY</span>
+        <span id="rerollCountBadge" class="px-2 py-0.5 rounded-full bg-purple-800 text-[10px] text-purple-100 font-mono">1</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY MODAL -->
+  <div id="gameOverModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden">
+    <div class="max-w-md w-full bg-gradient-to-b from-[#190f1f] via-[#100817] to-[#07030b] border-2 border-purple-600/70 rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(147,51,234,0.4)] flex flex-col items-center">
+      <div id="goHeaderIcon" class="text-5xl sm:text-6xl mb-2">💀</div>
+      <h2 id="goHeaderTitle" class="font-cinzel text-2xl sm:text-3xl font-black text-red-400 glow-red mb-1">DEATH CLAIMED YOU</h2>
+      <p id="goHeaderSub" class="text-xs text-purple-300/80 mb-5">Twoja dusza roztrzaskała się wśród cmentarnych cieni</p>
+
+      <div class="w-full bg-black/60 border border-purple-900/60 rounded-2xl p-4 space-y-2 text-xs font-mono mb-6 text-left">
+        <div class="flex justify-between items-center text-gray-300">
+          <span class="flex items-center gap-1.5"><span>⏳</span> <span data-i18n="stat_time">Czas Przetrwania:</span></span>
+          <span id="goStatTime" class="font-bold text-white text-sm">03:45</span>
+        </div>
+        <div class="flex justify-between items-center text-gray-300">
+          <span class="flex items-center gap-1.5"><span>💀</span> <span data-i18n="stat_kills">Pokonani Wrogowie:</span></span>
+          <span id="goStatKills" class="font-bold text-white text-sm">312</span>
+        </div>
+        <div class="flex justify-between items-center text-amber-300">
+          <span class="flex items-center gap-1.5"><span>🪙</span> <span data-i18n="stat_gold">Zdobyte Złoto:</span></span>
+          <span id="goStatGold" class="font-bold text-sm">+140 🪙</span>
+        </div>
+        
+        <div class="border-t border-purple-900/50 pt-2 flex justify-between items-center text-fuchsia-300">
+          <span class="flex items-center gap-1.5"><span>🔮</span> <span data-i18n="stat_shards">Odłamki Bohatera:</span></span>
+          <span id="goStatShards" class="font-bold text-sm">+25 🔮</span>
+        </div>
+        <div class="flex justify-between items-center text-teal-300">
+          <span class="flex items-center gap-1.5"><span>🧩</span> <span data-i18n="stat_puzzles">Puzzle Bohatera:</span></span>
+          <span id="goStatPuzzles" class="font-bold text-sm">+1 🧩</span>
+        </div>
+
+        <div class="flex justify-between items-center text-purple-300 border-t border-purple-900/50 pt-2 font-cinzel">
+          <span data-i18n="stat_bank">Łączny Bank Złota:</span>
+          <span id="goStatBank" class="font-mono font-bold text-base text-amber-300">1740 🪙</span>
+        </div>
+      </div>
+
+      <div class="w-full flex flex-col gap-2.5">
+        <button id="btnRestartGame" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md">
+          <span data-i18n="btn_play_again">ZAGRAJ PONOWNIE</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnGoShop" class="py-2.5 rounded-xl bg-amber-950/70 hover:bg-amber-900 border border-amber-600/50 text-amber-200 font-cinzel font-bold text-xs transition active:scale-95">
+            <span data-i18n="btn_forge">KUŹNIA DUSZ</span>
+          </button>
+          <button id="btnReturnMenu" class="py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 font-cinzel font-bold text-xs transition active:scale-95">
+            <span data-i18n="btn_menu">MENU GŁÓWNE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="absolute inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden" style="z-index: 110;">
+    <div class="max-w-sm w-full bg-[#110e1c] border-2 border-purple-600/60 rounded-2xl p-5 shadow-2xl">
+      <h3 class="font-cinzel text-lg font-bold text-purple-200 border-b border-purple-900/60 pb-2 mb-4 flex items-center gap-2">
+        <span>⚙️</span>
+        <span data-i18n="settings_title">SETTINGS</span>
+      </h3>
+      <div class="space-y-4 text-xs">
+        <div class="flex items-center justify-between py-1 border-b border-purple-900/40 pb-2.5">
+          <span class="text-gray-300">Język / Language:</span>
+          <button id="btnSettingsLangToggle" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/50 text-xs font-cinzel font-bold text-purple-200 transition active:scale-95">
+            <span id="settingsLangFlag">🇬🇧</span>
+            <span id="settingsLangCode">EN</span>
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-300 mb-1">
+            <span data-i18n="set_master_vol">Master Volume:</span>
+            <span id="masterVolVal" class="font-mono text-purple-300">80%</span>
+          </div>
+          <input id="sliderMasterVol" type="range" min="0" max="100" value="80" class="w-full accent-purple-500 cursor-pointer">
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-300 mb-1">
+            <span data-i18n="set_sfx_vol">SFX Volume:</span>
+            <span id="sfxVolVal" class="font-mono text-purple-300">80%</span>
+          </div>
+          <input id="sliderSfxVol" type="range" min="0" max="100" value="80" class="w-full accent-purple-500 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-gray-300 pt-1">
+          <span data-i18n="set_screen_shake">Screen Shake</span>
+          <input id="checkScreenShake" type="checkbox" checked class="accent-purple-500 w-4 h-4 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-gray-300">
+          <span data-i18n="set_dmg_numbers">Floating DMG Numbers</span>
+          <input id="checkDmgNumbers" type="checkbox" checked class="accent-purple-500 w-4 h-4 cursor-pointer">
+        </div>
+      </div>
+      <button id="btnCloseSettings" class="mt-6 w-full py-2.5 rounded-xl bg-purple-900/80 hover:bg-purple-800 text-purple-100 font-cinzel font-bold text-xs tracking-wider border border-purple-600/50 transition active:scale-95" data-i18n="btn_close">
+        CLOSE
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-[120] px-4 py-2 rounded-xl bg-black/85 border border-purple-500/70 text-xs font-cinzel text-purple-200 pointer-events-none transition-all duration-300 opacity-0 shadow-lg" style="z-index: 120;"></div>
+
+  <!-- JAVASCRIPT GAME ENGINE -->
+  <script src="js/state.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/sanctum.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/heroes.js"></script>
+  <script src="js/forge.js"></script>
+  <script src="js/game-state.js"></script>
+  <script src="js/level-up.js"></script>
+  <script src="js/targeting.js"></script>
+  <script src="js/game-loop.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/spells.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/rewards.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
