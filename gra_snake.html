@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON VIPER</title>
+    <style>
+        /* Zmienne kolorystyczne dynamicznie aktualizowane przez wybrany motyw */
+        :root {
+            --bg-deep: #071117;
+            --bg-panel: rgba(11, 24, 32, 0.84);
+            --bg-card: rgba(18, 38, 49, 0.88);
+            --bg-card-hover: rgba(26, 53, 68, 0.95);
+            --border-subtle: rgba(52, 211, 153, 0.24);
+            --accent: #10b981;
+            --accent-light: #34d399;
+            --accent-dark: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.28);
+            --crystal: #f59e0b;
+            --crystal-light: #fbbf24;
+            --danger: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        /* Dopasowany pasek przewijania w kolorze motywu */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-deep);
+        }
+
+        *::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 999px;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+            overflow-x: hidden;
+        }
+
+        /* Pełnoekranowe animowane tło z wężem AI widoczne wyłącznie w menu głównym */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+            transition: opacity 0.25s ease;
+        }
+
+        body.in-game #bg-canvas {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .game-wrapper {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 456px;
+            transition: max-width 0.2s ease;
+        }
+
+        /* Po starcie gry kontener rozszerza się na pełne dostępne okno */
+        body.in-game {
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        body.in-game .game-wrapper {
+            max-width: 100%;
+            height: calc(100vh - 20px);
+            gap: 8px;
+        }
+
+        /* Górny pasek wyników (HUD) */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-subtle);
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        body.in-game .hud,
+        body.in-game .energy-bar-wrap {
+            max-width: 760px;
+        }
+
+        .hud-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .hud-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+
+        .hud-val-score {
+            color: var(--accent-light);
+            font-size: 1.1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hud-val-record {
+            color: var(--crystal-light);
+            font-size: 1.1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hud-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-badge {
+            background: var(--accent-glow);
+            color: var(--accent-light);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+
+        /* Pasek energii w trybie Przetrwanie */
+        .energy-bar-wrap {
+            width: 100%;
+            max-width: 440px;
+            height: 8px;
+            background: var(--bg-panel);
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            display: none;
+        }
+
+        .energy-bar-wrap.visible {
+            display: block;
+        }
+
+        .energy-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--crystal), var(--accent-light));
+            border-radius: 999px;
+            transition: width 0.08s linear;
+        }
+
+        /* Kontener głównej areny */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            border: 2px solid var(--border-subtle);
+            background-color: var(--bg-deep);
+        }
+
+        /* W trakcie gry arena dopasowuje się maksymalnie do wielkości ekranu */
+        body.in-game .canvas-container {
+            max-width: none;
+            width: auto;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Półprzezroczyste nakładki szklane (glassmorphism) z widocznym żywym tłem */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 15, 22, 0.66);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 14px;
+            gap: 8px;
+            z-index: 10;
+            overflow-y: auto;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .game-title {
+            font-size: 1.85rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--accent-light);
+            text-shadow: 0 0 20px var(--accent-glow);
+            line-height: 1.1;
+            margin-bottom: 2px;
+        }
+
+        .game-subtitle {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            line-height: 1.35;
+            max-width: 320px;
+        }
+
+        /* Sekcje ustawień w menu głównym */
+        .config-section {
+            width: 100%;
+            max-width: 382px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: left;
+        }
+
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            padding-left: 2px;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .mode-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 6px 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            color: var(--text-main);
+        }
+
+        .mode-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+        }
+
+        .mode-card.active {
+            border-color: var(--accent-light);
+            background: var(--accent-glow);
+            box-shadow: inset 0 0 12px var(--accent-glow);
+        }
+
+        .mode-card.active .mode-card-title {
+            color: var(--accent-light);
+        }
+
+        .mode-card-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .mode-card-desc {
+            font-size: 0.64rem;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .pill-row {
+            display: grid;
+            gap: 5px;
+        }
+
+        .pill-row.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .pill-row.cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .pill-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 5px 4px;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+            line-height: 1.2;
+        }
+
+        .pill-btn span {
+            display: block;
+            font-size: 0.61rem;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+
+        .pill-btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-main);
+        }
+
+        .pill-btn.active {
+            border-color: var(--accent-light);
+            background: var(--accent-glow);
+            color: var(--accent-light);
+        }
+
+        /* Kafelki wyboru motywu kolorystycznego */
+        .theme-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 4px;
+        }
+
+        .theme-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .menu-record-bar {
+            font-size: 0.76rem;
+            color: var(--crystal-light);
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 3px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #04100c;
+            border: none;
+            padding: 10px 24px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            transition: transform 0.1s ease, background 0.15s ease;
+            width: 100%;
+            max-width: 260px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: var(--accent-light);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            box-shadow: none;
+            padding: 9px 20px;
+            font-size: 0.84rem;
+            text-transform: none;
+            font-weight: 700;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+
+        .gameover-stats {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 16px;
+            width: 100%;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 0.9rem;
+        }
+
+        .gameover-stats div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .new-record-tag {
+            background: rgba(245, 158, 11, 0.18);
+            border: 1px solid var(--crystal);
+            color: var(--crystal-light);
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 260px;
+            margin-top: 2px;
+        }
+
+        /* Przyciski sterowania pod planszą */
+        .mobile-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .ctrl-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            width: 56px;
+            height: 48px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--accent-light);
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.1s ease;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--accent);
+            background: var(--bg-card);
+        }
+
+        .ctrl-btn:active {
+            background: var(--accent);
+            color: #04100c;
+            transform: scale(0.94);
+        }
+
+        @media (min-width: 769px) and (pointer: fine) {
+            .mobile-controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Żywe pełnoekranowe tło z autonomicznym wężem zsynchronizowanym z ustawieniami menu -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="game-wrapper">
+        <!-- Górny pasek wyników -->
+        <header class="hud">
+            <div class="hud-stat">
+                <span class="hud-label">Wynik</span>
+                <span class="hud-val-score" id="score">0</span>
+            </div>
+
+            <div class="hud-center">
+                <div class="mode-badge" id="hud-mode">Klasyczny • 20×20</div>
+                <div class="hud-actions">
+                    <button type="button" class="icon-btn" id="pause-btn" title="Pauza (Spacja / P)">Pauza</button>
+                    <button type="button" class="icon-btn" id="hud-menu-btn" title="Wróć do menu">Menu</button>
+                </div>
+            </div>
+
+            <div class="hud-stat" style="text-align: right;">
+                <span class="hud-label">Rekord</span>
+                <span class="hud-val-record" id="high-score">0</span>
+            </div>
+        </header>
+
+        <!-- Pasek energii dla trybu Przetrwanie -->
+        <div class="energy-bar-wrap" id="energy-bar-wrap">
+            <div class="energy-bar-fill" id="energy-bar-fill"></div>
+        </div>
+
+        <!-- Kontener głównej areny gry -->
+        <div class="canvas-container" id="canvas-container">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Półprzezroczyste Menu Główne -->
+            <div id="menu-overlay" class="overlay">
+                <h1 class="game-title">NEON VIPER</h1>
+
+                <!-- 1. Tryb rozgrywki -->
+                <div class="config-section">
+                    <div class="section-label">1. Tryb rozgrywki</div>
+                    <div class="mode-grid" id="mode-grid">
+                        <button type="button" class="mode-card active" data-mode="classic">
+                            <div class="mode-card-title">Klasyczny</div>
+                            <div class="mode-card-desc">Ściany zamykają arenę</div>
+                        </button>
+                        <button type="button" class="mode-card" data-mode="wrap">
+                            <div class="mode-card-title">Bez ścian</div>
+                            <div class="mode-card-desc">Przechodzenie przez krawędzie</div>
+                        </button>
+                        <button type="button" class="mode-card" data-mode="obstacles">
+                            <div class="mode-card-title">Pylony</div>
+                            <div class="mode-card-desc">Laserowe przeszkody na planszy</div>
+                        </button>
+                        <button type="button" class="mode-card" data-mode="survival">
+                            <div class="mode-card-title">Przetrwanie</div>
+                            <div class="mode-card-desc">Zbieraj kryształy, by utrzymać energię</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Rozmiar planszy -->
+                <div class="config-section">
+                    <div class="section-label">2. Rozmiar planszy</div>
+                    <div class="pill-row cols-3" id="size-grid">
+                        <button type="button" class="pill-btn" data-size="small">Mała<span>15×15</span></button>
+                        <button type="button" class="pill-btn active" data-size="medium">Średnia<span>20×20</span></button>
+                        <button type="button" class="pill-btn" data-size="large">Duża<span>25×25</span></button>
+                    </div>
+                </div>
+
+                <!-- 3. Prędkość -->
+                <div class="config-section">
+                    <div class="section-label">3. Prędkość</div>
+                    <div class="pill-row cols-4" id="speed-grid">
+                        <button type="button" class="pill-btn" data-speed="slow">Wolna<span>Spokojna</span></button>
+                        <button type="button" class="pill-btn active" data-speed="normal">Normalna<span>Balans</span></button>
+                        <button type="button" class="pill-btn" data-speed="fast">Szybka<span>Wyzwanie</span></button>
+                        <button type="button" class="pill-btn" data-speed="extreme">Ekstrem.<span>Turbo</span></button>
+                    </div>
+                </div>
+
+                <!-- 4. Kolorystyka areny i węża -->
+                <div class="config-section">
+                    <div class="section-label">4. Motyw kolorystyczny</div>
+                    <div class="pill-row cols-4" id="theme-grid">
+                        <button type="button" class="pill-btn theme-btn active" data-theme="emerald">
+                            <span class="theme-dot" style="background:#10b981;"></span>Szmaragd
+                        </button>
+                        <button type="button" class="pill-btn theme-btn" data-theme="ocean">
+                            <span class="theme-dot" style="background:#0ea5e9;"></span>Ocean
+                        </button>
+                        <button type="button" class="pill-btn theme-btn" data-theme="amethyst">
+                            <span class="theme-dot" style="background:#a855f7;"></span>Ametyst
+                        </button>
+                        <button type="button" class="pill-btn theme-btn" data-theme="amber">
+                            <span class="theme-dot" style="background:#f59e0b;"></span>Bursztyn
+                        </button>
+                    </div>
+                </div>
+
+                <div class="menu-record-bar">Rekord konfiguracji: <span id="menu-highscore">0</span> pkt</div>
+                <button id="start-btn" class="btn">Start</button>
+            </div>
+
+            <!-- Ekran Pauzy -->
+            <div id="pause-overlay" class="overlay hidden">
+                <h1 class="game-title">PAUZA</h1>
+                <p class="game-subtitle">Gra wstrzymana. Wciśnij Spację lub kliknij poniżej, aby kontynuować.</p>
+                <div class="btn-group">
+                    <button id="resume-btn" class="btn">Wznów grę</button>
+                    <button id="pause-menu-btn" class="btn btn-secondary">Menu główne</button>
+                </div>
+            </div>
+
+            <!-- Ekran Końca Gry -->
+            <div id="gameover-overlay" class="overlay hidden">
+                <h1 class="game-title">KONIEC GRY</h1>
+                <div id="new-record-badge" class="new-record-tag hidden">NOWY REKORD!</div>
+                <p class="game-subtitle" id="gameover-summary">Klasyczny • 20×20 • Normalna</p>
+                <div class="gameover-stats">
+                    <div><span>Zdobyte punkty:</span> <strong style="color: var(--accent-light);" id="final-score">0</strong></div>
+                    <div><span>Rekord trybu:</span> <strong style="color: var(--crystal-light);" id="final-highscore">0</strong></div>
+                </div>
+                <div class="btn-group">
+                    <button id="restart-btn" class="btn">Zagraj ponownie</button>
+                    <button id="menu-btn" class="btn btn-secondary">Menu główne</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Przyciski sterowania na urządzenia dotykowe -->
+        <div class="mobile-controls" aria-label="Sterowanie kierunkiem">
+            <button type="button" class="ctrl-btn" data-dir="UP" aria-label="Góra">▲</button>
+            <div class="ctrl-row">
+                <button type="button" class="ctrl-btn" data-dir="LEFT" aria-label="Lewo">◀</button>
+                <button type="button" class="ctrl-btn" data-dir="DOWN" aria-label="Dół">▼</button>
+                <button type="button" class="ctrl-btn" data-dir="RIGHT" aria-label="Prawo">▶</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Referencje DOM
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        const canvasContainer = document.getElementById('canvas-container');
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('high-score');
+        const hudModeEl = document.getElementById('hud-mode');
+        const menuHighscoreEl = document.getElementById('menu-highscore');
+
+        const energyBarWrap = document.getElementById('energy-bar-wrap');
+        const energyBarFill = document.getElementById('energy-bar-fill');
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const gameoverOverlay = document.getElementById('gameover-overlay');
+        const gameoverSummary = document.getElementById('gameover-summary');
+        const newRecordBadge = document.getElementById('new-record-badge');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalHighscoreEl = document.getElementById('final-highscore');
+
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const hudMenuBtn = document.getElementById('hud-menu-btn');
+        const resumeBtn = document.getElementById('resume-btn');
+        const pauseMenuBtn = document.getElementById('pause-menu-btn');
+
+        const modeCards = document.querySelectorAll('.mode-card');
+        const sizeButtons = document.querySelectorAll('#size-grid .pill-btn');
+        const speedButtons = document.querySelectorAll('#speed-grid .pill-btn');
+        const themeButtons = document.querySelectorAll('#theme-grid .pill-btn');
+
+        // Definicje motywów kolorystycznych
+        const THEMES = {
+            emerald: {
+                bgDeep: '#071117',
+                bgPanel: 'rgba(11, 24, 32, 0.84)',
+                bgCard: 'rgba(18, 38, 49, 0.88)',
+                bgCardHover: 'rgba(26, 53, 68, 0.95)',
+                borderSubtle: 'rgba(52, 211, 153, 0.25)',
+                tileA: '#0c1b24',
+                tileB: '#10232f',
+                tileBorder: 'rgba(52, 211, 153, 0.08)',
+                snakeBody: '#10b981',
+                snakeHead: '#34d399',
+                snakeHighlight: 'rgba(167, 243, 208, 0.45)',
+                accent: '#10b981',
+                accentLight: '#34d399',
+                accentDark: '#059669',
+                accentGlow: 'rgba(16, 185, 129, 0.26)',
+                crystal: '#f59e0b',
+                crystalLight: '#fbbf24',
+                pylonFill: '#281320',
+                pylonStroke: '#f43f5e'
+            },
+            ocean: {
+                bgDeep: '#060f1d',
+                bgPanel: 'rgba(10, 22, 42, 0.84)',
+                bgCard: 'rgba(16, 34, 64, 0.88)',
+                bgCardHover: 'rgba(24, 48, 88, 0.95)',
+                borderSubtle: 'rgba(56, 189, 248, 0.25)',
+                tileA: '#0b182e',
+                tileB: '#0f203c',
+                tileBorder: 'rgba(56, 189, 248, 0.08)',
+                snakeBody: '#0ea5e9',
+                snakeHead: '#38bdf8',
+                snakeHighlight: 'rgba(186, 230, 253, 0.45)',
+                accent: '#0ea5e9',
+                accentLight: '#38bdf8',
+                accentDark: '#0284c7',
+                accentGlow: 'rgba(14, 165, 233, 0.26)',
+                crystal: '#f59e0b',
+                crystalLight: '#fbbf24',
+                pylonFill: '#291224',
+                pylonStroke: '#fb7185'
+            },
+            amethyst: {
+                bgDeep: '#0e081a',
+                bgPanel: 'rgba(21, 13, 38, 0.84)',
+                bgCard: 'rgba(32, 20, 56, 0.88)',
+                bgCardHover: 'rgba(46, 29, 78, 0.95)',
+                borderSubtle: 'rgba(192, 132, 252, 0.25)',
+                tileA: '#150d26',
+                tileB: '#1c1233',
+                tileBorder: 'rgba(192, 132, 252, 0.08)',
+                snakeBody: '#a855f7',
+                snakeHead: '#c084fc',
+                snakeHighlight: 'rgba(233, 213, 255, 0.45)',
+                accent: '#a855f7',
+                accentLight: '#c084fc',
+                accentDark: '#7e22ce',
+                accentGlow: 'rgba(168, 85, 247, 0.26)',
+                crystal: '#fbbf24',
+                crystalLight: '#fde68a',
+                pylonFill: '#2d1122',
+                pylonStroke: '#f43f5e'
+            },
+            amber: {
+                bgDeep: '#140d06',
+                bgPanel: 'rgba(30, 20, 10, 0.84)',
+                bgCard: 'rgba(46, 31, 15, 0.88)',
+                bgCardHover: 'rgba(64, 43, 20, 0.95)',
+                borderSubtle: 'rgba(251, 191, 36, 0.25)',
+                tileA: '#1c1309',
+                tileB: '#25190c',
+                tileBorder: 'rgba(251, 191, 36, 0.08)',
+                snakeBody: '#f59e0b',
+                snakeHead: '#fbbf24',
+                snakeHighlight: 'rgba(254, 243, 199, 0.48)',
+                accent: '#f59e0b',
+                accentLight: '#fbbf24',
+                accentDark: '#d97706',
+                accentGlow: 'rgba(245, 158, 11, 0.26)',
+                crystal: '#10b981',
+                crystalLight: '#34d399',
+                pylonFill: '#2e1116',
+                pylonStroke: '#ef4444'
+            }
+        };
+
+        // Tryby rozgrywki
+        const MODES = {
+            classic: {
+                name: 'Klasyczny',
+                wrapWalls: false,
+                obstacleRatio: 0,
+                survival: false,
+                bonusMultiplier: 1.0
+            },
+            wrap: {
+                name: 'Bez ścian',
+                wrapWalls: true,
+                obstacleRatio: 0,
+                survival: false,
+                bonusMultiplier: 1.0
+            },
+            obstacles: {
+                name: 'Pylony',
+                wrapWalls: false,
+                obstacleRatio: 0.034,
+                survival: false,
+                bonusMultiplier: 1.5
+            },
+            survival: {
+                name: 'Przetrwanie',
+                wrapWalls: false,
+                obstacleRatio: 0,
+                survival: true,
+                bonusMultiplier: 1.5
+            }
+        };
+
+        // Rozmiary planszy (synchronizowane z gęstością kafelków w tle)
+        const SIZES = {
+            small: { label: 'Mała', tiles: 15, bgTileTarget: 54 },
+            medium: { label: 'Średnia', tiles: 20, bgTileTarget: 38 },
+            large: { label: 'Duża', tiles: 25, bgTileTarget: 26 }
+        };
+
+        // Prędkości gry i tła
+        const SPEEDS = {
+            slow: { name: 'Wolna', interval: 145, points: 10 },
+            normal: { name: 'Normalna', interval: 108, points: 10 },
+            fast: { name: 'Szybka', interval: 76, points: 15 },
+            extreme: { name: 'Ekstremalna', interval: 52, points: 20 }
+        };
+
+        // Aktualnie wybrana konfiguracja
+        let currentMode = 'classic';
+        let currentSizeKey = 'medium';
+        let currentSpeedKey = 'normal';
+        let currentThemeKey = 'emerald';
+
+        let tileCount = SIZES[currentSizeKey].tiles;
+        let gridSize = 20;
+
+        // Stan głównej gry
+        let snake = [];
+        let prevSnake = [];
+        let obstacles = [];
+        let crystal = { x: 14, y: 10 };
+        let supernova = null;
+        let particles = [];
+
+        let dx = 1;
+        let dy = 0;
+        let directionQueue = [];
+        let score = 0;
+        let highScore = 0;
+        let crystalsCollected = 0;
+        let survivalEnergy = 100;
+
+        let isGameRunning = false;
+        let isPaused = false;
+        let lastLogicTime = 0;
+        let animTime = 0;
+
+        // Stan żywego tła AI za menu głównym
+        const bgState = {
+            cols: 24,
+            rows: 16,
+            tileSize: 38,
+            offsetX: 0,
+            offsetY: 0,
+            snake: [],
+            prevSnake: [],
+            dx: 1,
+            dy: 0,
+            crystal: { x: 12, y: 8 },
+            supernova: null,
+            obstacles: [],
+            particles: [],
+            energy: 100,
+            crystalsEaten: 0,
+            lastTick: 0
+        };
+
+        // Zastosowanie wybranego motywu kolorystycznego do CSS i płócien
+        function applyTheme(themeKey) {
+            const t = THEMES[themeKey] || THEMES.emerald;
+            const root = document.documentElement.style;
+            root.setProperty('--bg-deep', t.bgDeep);
+            root.setProperty('--bg-panel', t.bgPanel);
+            root.setProperty('--bg-card', t.bgCard);
+            root.setProperty('--bg-card-hover', t.bgCardHover);
+            root.setProperty('--border-subtle', t.borderSubtle);
+            root.setProperty('--accent', t.accent);
+            root.setProperty('--accent-light', t.accentLight);
+            root.setProperty('--accent-dark', t.accentDark);
+            root.setProperty('--accent-glow', t.accentGlow);
+            root.setProperty('--crystal', t.crystal);
+            root.setProperty('--crystal-light', t.crystalLight);
+        }
+
+        // Zarządzanie rekordami w localStorage
+        function getStorageKey() {
+            return `neonviper_v3_hs_${currentMode}_${currentSizeKey}_${currentSpeedKey}`;
+        }
+
+        function loadHighScore() {
+            try {
+                return parseInt(localStorage.getItem(getStorageKey()), 10) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveHighScore(val) {
+            try {
+                localStorage.setItem(getStorageKey(), val.toString());
+            } catch (e) {}
+        }
+
+        function updateConfigUI() {
+            modeCards.forEach(c => c.classList.toggle('active', c.dataset.mode === currentMode));
+            sizeButtons.forEach(b => b.classList.toggle('active', b.dataset.size === currentSizeKey));
+            speedButtons.forEach(b => b.classList.toggle('active', b.dataset.speed === currentSpeedKey));
+            themeButtons.forEach(b => b.classList.toggle('active', b.dataset.theme === currentThemeKey));
+
+            tileCount = SIZES[currentSizeKey].tiles;
+            highScore = loadHighScore();
+            highScoreEl.textContent = highScore;
+            menuHighscoreEl.textContent = highScore;
+            hudModeEl.textContent = `${MODES[currentMode].name} • ${tileCount}×${tileCount}`;
+            applyTheme(currentThemeKey);
+        }
+
+        /* ============================================================================
+           1. ŻYWE ANIMOWANE TŁO AI ZSYNCHRONIZOWANE Z MENU GŁÓWNYM
+           ============================================================================ */
+
+        function initBackgroundSimulation() {
+            const w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 800);
+            const h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 600);
+            bgCanvas.width = w;
+            bgCanvas.height = h;
+
+            const targetTile = SIZES[currentSizeKey].bgTileTarget;
+            bgState.cols = Math.max(10, Math.floor(bgCanvas.width / targetTile));
+            bgState.rows = Math.max(8, Math.floor(bgCanvas.height / targetTile));
+
+            const tileW = bgCanvas.width / bgState.cols;
+            const tileH = bgCanvas.height / bgState.rows;
+            bgState.tileSize = Math.max(8, Math.min(tileW, tileH));
+
+            // Wypełniamy pełny ekran kafelkami dopasowanymi do gęstości
+            bgState.cols = Math.max(1, Math.ceil(bgCanvas.width / bgState.tileSize));
+            bgState.rows = Math.max(1, Math.ceil(bgCanvas.height / bgState.tileSize));
+            bgState.offsetX = (bgCanvas.width - bgState.cols * bgState.tileSize) * 0.5;
+            bgState.offsetY = (bgCanvas.height - bgState.rows * bgState.tileSize) * 0.5;
+
+            const startX = Math.floor(bgState.cols / 2);
+            const startY = Math.floor(bgState.rows / 2);
+
+            bgState.snake = [];
+            for (let i = 0; i < 6; i++) {
+                bgState.snake.push({
+                    x: Math.max(1, startX - i),
+                    y: startY
+                });
+            }
+            bgState.prevSnake = bgState.snake.map(s => ({ ...s }));
+            bgState.dx = 1;
+            bgState.dy = 0;
+            bgState.energy = 100;
+            bgState.crystalsEaten = 0;
+            bgState.supernova = null;
+            bgState.particles = [];
+
+            spawnBgObstacles();
+            spawnBgCrystal();
+        }
+
+        function isBgCellOccupied(x, y, includeSnake = true) {
+            if (includeSnake && bgState.snake.some(s => s.x === x && s.y === y)) return true;
+            if (bgState.obstacles.some(o => o.x === x && o.y === y)) return true;
+            if (bgState.crystal && bgState.crystal.x === x && bgState.crystal.y === y) return true;
+            if (bgState.supernova && bgState.supernova.x === x && bgState.supernova.y === y) return true;
+            return false;
+        }
+
+        function spawnBgObstacles() {
+            bgState.obstacles = [];
+            const modeCfg = MODES[currentMode];
+            if (!modeCfg || modeCfg.obstacleRatio <= 0) return;
+
+            const count = Math.floor(bgState.cols * bgState.rows * modeCfg.obstacleRatio);
+            const head = bgState.snake[0];
+
+            for (let i = 0; i < count; i++) {
+                let attempts = 0;
+                while (attempts < 80) {
+                    const rx = Math.floor(Math.random() * bgState.cols);
+                    const ry = Math.floor(Math.random() * bgState.rows);
+                    const nearHead = head && Math.abs(rx - head.x) <= 3 && Math.abs(ry - head.y) <= 3;
+
+                    if (!nearHead && !isBgCellOccupied(rx, ry, true)) {
+                        bgState.obstacles.push({ x: rx, y: ry });
+                        break;
+                    }
+                    attempts++;
+                }
+            }
+        }
+
+        function spawnBgCrystal() {
+            let attempts = 0;
+            while (attempts < 200) {
+                const rx = Math.floor(Math.random() * bgState.cols);
+                const ry = Math.floor(Math.random() * bgState.rows);
+                if (!isBgCellOccupied(rx, ry, true)) {
+                    bgState.crystal = { x: rx, y: ry };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnBgSupernova() {
+            let attempts = 0;
+            while (attempts < 150) {
+                const rx = Math.floor(Math.random() * bgState.cols);
+                const ry = Math.floor(Math.random() * bgState.rows);
+                if (!isBgCellOccupied(rx, ry, true)) {
+                    bgState.supernova = { x: rx, y: ry, ttl: 55 };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnBgBurst(gx, gy, color) {
+            const cx = bgState.offsetX + gx * bgState.tileSize + bgState.tileSize * 0.5;
+            const cy = bgState.offsetY + gy * bgState.tileSize + bgState.tileSize * 0.5;
+            for (let i = 0; i < 10; i++) {
+                const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+                const speed = 1.2 + Math.random() * 2.2;
+                bgState.particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    color
+                });
+            }
+        }
+
+        // Inteligentne sterowanie AI dla węża w tle dopasowane do wybranego trybu
+        function updateBackgroundSimulation() {
+            if (bgState.cols <= 1 || bgState.rows <= 1 || bgState.snake.length === 0) return;
+
+            bgState.prevSnake = bgState.snake.map(s => ({ ...s }));
+            const modeCfg = MODES[currentMode];
+            const head = bgState.snake[0];
+            const target = bgState.supernova ? bgState.supernova : bgState.crystal;
+
+            const possibleDirs = [
+                { x: 1, y: 0 },
+                { x: -1, y: 0 },
+                { x: 0, y: 1 },
+                { x: 0, y: -1 }
+            ].filter(d => !(d.x === -bgState.dx && d.y === -bgState.dy));
+
+            let bestDir = null;
+            let bestScore = Infinity;
+
+            for (const dir of possibleDirs) {
+                let nx = head.x + dir.x;
+                let ny = head.y + dir.y;
+
+                if (modeCfg.wrapWalls) {
+                    nx = (nx + bgState.cols) % bgState.cols;
+                    ny = (ny + bgState.rows) % bgState.rows;
+                } else {
+                    if (nx < 0 || nx >= bgState.cols || ny < 0 || ny >= bgState.rows) continue;
+                }
+
+                // Unikanie ciała (poza końcówką ogona, która się przesunie)
+                const hitsBody = bgState.snake.slice(0, -1).some(s => s.x === nx && s.y === ny);
+                if (hitsBody) continue;
+
+                // Unikanie pylonów
+                const hitsObstacle = bgState.obstacles.some(o => o.x === nx && o.y === ny);
+                if (hitsObstacle) continue;
+
+                // Obliczenie dystansu do celu
+                let distX = Math.abs(nx - target.x);
+                let distY = Math.abs(ny - target.y);
+                if (modeCfg.wrapWalls) {
+                    distX = Math.min(distX, bgState.cols - distX);
+                    distY = Math.min(distY, bgState.rows - distY);
+                }
+
+                // Lekka premia za wolną przestrzeń wokół kolejnego pola, by unikać ślepych zaułków
+                let freeNeighbors = 0;
+                const checkDirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+                for (const cd of checkDirs) {
+                    let cx = nx + cd.x;
+                    let cy = ny + cd.y;
+                    if (modeCfg.wrapWalls) {
+                        cx = (cx + bgState.cols) % bgState.cols;
+                        cy = (cy + bgState.rows) % bgState.rows;
+                    }
+                    if (
+                        cx >= 0 && cx < bgState.cols &&
+                        cy >= 0 && cy < bgState.rows &&
+                        !bgState.snake.some(s => s.x === cx && s.y === cy) &&
+                        !bgState.obstacles.some(o => o.x === cx && o.y === cy)
+                    ) {
+                        freeNeighbors++;
+                    }
+                }
+
+                const heuristic = distX + distY - freeNeighbors * 0.35 + (Math.random() * 0.25);
+                if (heuristic < bestScore) {
+                    bestScore = heuristic;
+                    bestDir = dir;
+                }
+            }
+
+            // Jeśli wąż AI zapędzi się w róg, płynnie odradza się na środku ekranu
+            if (!bestDir) {
+                initBackgroundSimulation();
+                return;
+            }
+
+            bgState.dx = bestDir.x;
+            bgState.dy = bestDir.y;
+
+            let nextX = head.x + bgState.dx;
+            let nextY = head.y + bgState.dy;
+
+            if (modeCfg.wrapWalls) {
+                nextX = (nextX + bgState.cols) % bgState.cols;
+                nextY = (nextY + bgState.rows) % bgState.rows;
+            }
+
+            const newHead = { x: nextX, y: nextY };
+            bgState.snake.unshift(newHead);
+
+            const theme = THEMES[currentThemeKey];
+            let ateSomething = false;
+
+            if (newHead.x === bgState.crystal.x && newHead.y === bgState.crystal.y) {
+                ateSomething = true;
+                bgState.crystalsEaten++;
+                bgState.energy = Math.min(100, bgState.energy + 35);
+                spawnBgBurst(newHead.x, newHead.y, theme.crystalLight);
+                spawnBgCrystal();
+
+                if (!bgState.supernova && bgState.crystalsEaten % 4 === 0) {
+                    spawnBgSupernova();
+                }
+            } else if (bgState.supernova && newHead.x === bgState.supernova.x && newHead.y === bgState.supernova.y) {
+                ateSomething = true;
+                bgState.energy = 100;
+                spawnBgBurst(newHead.x, newHead.y, theme.accentLight);
+                bgState.supernova = null;
+            }
+
+            // W tle utrzymujemy estetyczną długość węża (maks. 14 segmentów)
+            if (!ateSomething || bgState.snake.length > 14) {
+                bgState.snake.pop();
+            }
+
+            if (bgState.supernova) {
+                bgState.supernova.ttl--;
+                if (bgState.supernova.ttl <= 0) {
+                    bgState.supernova = null;
+                }
+            }
+
+            if (modeCfg.survival) {
+                bgState.energy -= 2.2;
+                if (bgState.energy <= 15) {
+                    bgState.energy = 100;
+                }
+            }
+        }
+
+        function drawBackgroundScene(interp) {
+            if (bgCanvas.width <= 1 || bgCanvas.height <= 1) {
+                if (window.innerWidth > 1 && window.innerHeight > 1) {
+                    initBackgroundSimulation();
+                } else {
+                    return;
+                }
+            }
+
+            const theme = THEMES[currentThemeKey];
+            const ts = bgState.tileSize;
+            const modeCfg = MODES[currentMode];
+
+            bgCtx.fillStyle = theme.bgDeep;
+            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // Rysowanie pełnego pola kafelków szachownicy w tle
+            const gap = Math.max(1.5, ts * 0.06);
+            const radius = Math.max(3, ts * 0.16);
+
+            for (let r = 0; r < bgState.rows; r++) {
+                for (let c = 0; c < bgState.cols; c++) {
+                    const px = bgState.offsetX + c * ts + gap * 0.5;
+                    const py = bgState.offsetY + r * ts + gap * 0.5;
+                    const size = ts - gap;
+
+                    bgCtx.fillStyle = (r + c) % 2 === 0 ? theme.tileA : theme.tileB;
+                    bgCtx.beginPath();
+                    bgCtx.roundRect(px, py, size, size, radius);
+                    bgCtx.fill();
+
+                    bgCtx.strokeStyle = theme.tileBorder;
+                    bgCtx.lineWidth = 1;
+                    bgCtx.stroke();
+                }
+            }
+
+            // W trybie "Bez ścian" subtelnie podświetlamy krawędzie portalu
+            if (modeCfg.wrapWalls) {
+                bgCtx.save();
+                bgCtx.strokeStyle = theme.accent + '55';
+                bgCtx.lineWidth = 3;
+                bgCtx.setLineDash([12, 10]);
+                bgCtx.lineDashOffset = -animTime * 24;
+                bgCtx.strokeRect(2, 2, bgCanvas.width - 4, bgCanvas.height - 4);
+                bgCtx.restore();
+            }
+
+            // Rysowanie pylonów w tle (jeśli wybrano tryb Pylony)
+            bgState.obstacles.forEach(obs => {
+                const ox = bgState.offsetX + obs.x * ts + ts * 0.5;
+                const oy = bgState.offsetY + obs.y * ts + ts * 0.5;
+                drawPylonEntity(bgCtx, ox, oy, ts, theme);
+            });
+
+            // Rysowanie kryształu w tle
+            if (bgState.crystal) {
+                const cx = bgState.offsetX + bgState.crystal.x * ts + ts * 0.5;
+                const cy = bgState.offsetY + bgState.crystal.y * ts + ts * 0.5;
+                drawCrystalEntity(bgCtx, cx, cy, ts, theme);
+            }
+
+            // Rysowanie Rdzenia Supernowej w tle
+            if (bgState.supernova) {
+                const sx = bgState.offsetX + bgState.supernova.x * ts + ts * 0.5;
+                const sy = bgState.offsetY + bgState.supernova.y * ts + ts * 0.5;
+                drawSupernovaEntity(bgCtx, sx, sy, ts, theme, bgState.supernova.ttl / 55);
+            }
+
+            // Rysowanie ciągłego, gładkiego węża AI w tle
+            drawSmoothSnake(
+                bgCtx,
+                bgState.snake,
+                bgState.prevSnake,
+                interp,
+                ts,
+                bgState.offsetX,
+                bgState.offsetY,
+                bgState.cols,
+                bgState.rows,
+                theme,
+                modeCfg.survival ? bgState.energy / 100 : null
+            );
+
+            // Cząsteczki w tle
+            for (let i = bgState.particles.length - 1; i >= 0; i--) {
+                const p = bgState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.04;
+                if (p.life <= 0) {
+                    bgState.particles.splice(i, 1);
+                    continue;
+                }
+                bgCtx.save();
+                bgCtx.globalAlpha = Math.max(0, p.life);
+                bgCtx.fillStyle = p.color;
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                bgCtx.fill();
+                bgCtx.restore();
+            }
+        }
+
+        /* ============================================================================
+           2. WSPÓLNE FUNKCJE RYSOWANIA OBIEKTÓW (WĄŻ, KRYSZTAŁY, PYLONY, SUPERNOWA)
+           ============================================================================ */
+
+        function drawCrystalEntity(targetCtx, cx, cy, cellSize, theme) {
+            if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cellSize) || cellSize <= 0) return;
+
+            const pulse = 1 + Math.sin(animTime * 2.4) * 0.1;
+            const r = Math.max(1, cellSize * 0.35 * pulse);
+            const outerR = Math.max(2, cellSize * 0.65);
+
+            targetCtx.save();
+            const grad = targetCtx.createRadialGradient(cx, cy, r * 0.1, cx, cy, outerR);
+            grad.addColorStop(0, theme.crystalLight + '66');
+            grad.addColorStop(1, 'transparent');
+            targetCtx.fillStyle = grad;
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.translate(cx, cy);
+            targetCtx.rotate(Math.sin(animTime * 1.4) * 0.15);
+
+            targetCtx.fillStyle = theme.crystal;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -r);
+            targetCtx.lineTo(r * 0.78, 0);
+            targetCtx.lineTo(0, r);
+            targetCtx.lineTo(-r * 0.78, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.fillStyle = theme.crystalLight;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, -r * 0.55);
+            targetCtx.lineTo(r * 0.42, 0);
+            targetCtx.lineTo(0, r * 0.55);
+            targetCtx.lineTo(-r * 0.42, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.restore();
+        }
+
+        function drawSupernovaEntity(targetCtx, cx, cy, cellSize, theme, ratio) {
+            if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cellSize) || cellSize <= 0) return;
+
+            const r = Math.max(2, cellSize * 0.42);
+            targetCtx.save();
+
+            // Pierścień czasu wokół bonusu
+            targetCtx.strokeStyle = theme.accentLight + '99';
+            targetCtx.lineWidth = 2;
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, ratio));
+            targetCtx.stroke();
+
+            targetCtx.translate(cx, cy);
+            targetCtx.rotate(animTime * 1.8);
+
+            targetCtx.fillStyle = theme.accentLight;
+            targetCtx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const rad = i % 2 === 0 ? r : r * 0.44;
+                const ang = (Math.PI * i) / 4;
+                if (i === 0) targetCtx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                else targetCtx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.restore();
+        }
+
+        function drawPylonEntity(targetCtx, cx, cy, cellSize, theme) {
+            if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(cellSize) || cellSize <= 0) return;
+
+            const r = Math.max(2, cellSize * 0.38);
+            targetCtx.save();
+            targetCtx.fillStyle = theme.pylonFill;
+            targetCtx.strokeStyle = theme.pylonStroke;
+            targetCtx.lineWidth = 2;
+
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = theme.pylonStroke;
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.restore();
+        }
+
+        // Rysowanie ciągłego, jednolitego węża ze zwężającym się ogonem i zaokrągloną głową
+        function drawSmoothSnake(targetCtx, segs, prevSegs, interp, cellSize, offX, offY, cols, rows, theme, energyRatio) {
+            if (!segs || segs.length === 0 || !Number.isFinite(cellSize) || cellSize <= 0) return;
+
+            const half = cellSize * 0.5;
+            const toPx = (gx, gy) => ({
+                x: offX + gx * cellSize + half,
+                y: offY + gy * cellSize + half
+            });
+
+            // Wyznaczamy pozycję głowy z płynną interpolacją wzdłuż osi ruchu
+            const headCurr = segs[0];
+            const headPrev = prevSegs && prevSegs[0] ? prevSegs[0] : headCurr;
+            const headWrapped = Math.abs(headCurr.x - headPrev.x) > 1 || Math.abs(headCurr.y - headPrev.y) > 1;
+
+            let headGridX = headCurr.x;
+            let headGridY = headCurr.y;
+            if (!headWrapped) {
+                headGridX = headPrev.x + (headCurr.x - headPrev.x) * interp;
+                headGridY = headPrev.y + (headCurr.y - headPrev.y) * interp;
+            }
+            const headPt = toPx(headGridX, headGridY);
+
+            // Wyznaczamy pozycję końcówki ogona z płynną interpolacją
+            const tailIdx = segs.length - 1;
+            const tailCurr = segs[tailIdx];
+            const tailPrev = prevSegs && prevSegs[tailIdx] ? prevSegs[tailIdx] : tailCurr;
+            const tailWrapped = Math.abs(tailCurr.x - tailPrev.x) > 1 || Math.abs(tailCurr.y - tailPrev.y) > 1;
+
+            let tailGridX = tailCurr.x;
+            let tailGridY = tailCurr.y;
+            if (!tailWrapped && segs.length > 1) {
+                tailGridX = tailPrev.x + (tailCurr.x - tailPrev.x) * interp;
+                tailGridY = tailPrev.y + (tailCurr.y - tailPrev.y) * interp;
+            }
+            const tailPt = toPx(tailGridX, tailGridY);
+
+            // Budujemy łańcuch łańcuchów (rozdzielonych jedynie przy przeskoku przez portal)
+            // Każdy zakręt przechodzi dokładnie przez środek kratki, bez ścinania po skosie!
+            const chains = [];
+            let currentChain = [{ pt: headPt, progress: 0 }];
+            const totalSteps = Math.max(1, segs.length - 1 + interp);
+
+            for (let i = 1; i < segs.length; i++) {
+                const curr = segs[i];
+                const prev = segs[i - 1];
+
+                // Jeśli między kolejnymi segmentami nastąpił przeskok przez krawędź planszy, zaczynamy nowy łańcuch
+                if (Math.abs(curr.x - prev.x) > 1 || Math.abs(curr.y - prev.y) > 1) {
+                    chains.push(currentChain);
+                    currentChain = [];
+                }
+
+                if (i === tailIdx) {
+                    // Jeśli ogon przechodzi przez portal, najpierw zakotwiczamy środek przedostatniej kratki
+                    if (tailWrapped && currentChain.length > 0) {
+                        currentChain.push({ pt: toPx(curr.x, curr.y), progress: (i - 1 + interp) / totalSteps });
+                        chains.push(currentChain);
+                        currentChain = [];
+                    }
+                    currentChain.push({ pt: tailPt, progress: 1 });
+                } else {
+                    // Środek kratki jako punkt zakotwiczenia — zachowuje idealny kąt 90° na każdym zakręcie
+                    const distFromHead = (i - 1 + interp) / totalSteps;
+                    currentChain.push({
+                        pt: toPx(curr.x, curr.y),
+                        progress: Math.min(1, Math.max(0, distFromHead))
+                    });
+                }
+            }
+            if (currentChain.length > 0) {
+                chains.push(currentChain);
+            }
+
+            targetCtx.save();
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
+
+            // W trybie Przetrwanie wokół głowy pulsuje pierścień energii
+            if (energyRatio !== null && headPt) {
+                targetCtx.strokeStyle = energyRatio < 0.3 ? '#ef4444' : theme.crystalLight;
+                targetCtx.lineWidth = 2.5;
+                targetCtx.beginPath();
+                targetCtx.arc(
+                    headPt.x,
+                    headPt.y,
+                    cellSize * 0.62,
+                    -Math.PI / 2,
+                    -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, energyRatio)
+                );
+                targetCtx.stroke();
+            }
+
+            // Rysujemy gładkie ciało węża po wyznaczonych osiach siatki (od ogona do głowy)
+            chains.forEach(chain => {
+                if (chain.length < 2) return;
+
+                for (let i = chain.length - 1; i >= 1; i--) {
+                    const p1 = chain[i];
+                    const p2 = chain[i - 1];
+                    const avgProgress = (p1.progress + p2.progress) * 0.5;
+                    const thickness = cellSize * (0.40 + 0.38 * (1 - avgProgress));
+
+                    targetCtx.strokeStyle = theme.snakeBody;
+                    targetCtx.lineWidth = thickness;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(p1.pt.x, p1.pt.y);
+                    targetCtx.lineTo(p2.pt.x, p2.pt.y);
+                    targetCtx.stroke();
+                }
+
+                // Subtelny połysk grzbietowy dokładnie wzdłuż osi ciała
+                targetCtx.strokeStyle = theme.snakeHighlight;
+                targetCtx.lineWidth = Math.max(1.5, cellSize * 0.11);
+                targetCtx.beginPath();
+                targetCtx.moveTo(chain[0].pt.x, chain[0].pt.y);
+                for (let i = 1; i < chain.length; i++) {
+                    targetCtx.lineTo(chain[i].pt.x, chain[i].pt.y);
+                }
+                targetCtx.stroke();
+            });
+
+            // Głowa węża
+            const headRadius = cellSize * 0.42;
+
+            targetCtx.fillStyle = theme.snakeHead;
+            targetCtx.beginPath();
+            targetCtx.arc(headPt.x, headPt.y, headRadius, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            // Kierunek patrzenia głowy zgodny z aktualnym wektorem ruchu węża
+            let dirX = 1;
+            let dirY = 0;
+            if (segs.length > 1) {
+                let vx = headCurr.x - segs[1].x;
+                let vy = headCurr.y - segs[1].y;
+                if (vx > 1) vx = -1;
+                else if (vx < -1) vx = 1;
+                if (vy > 1) vy = -1;
+                else if (vy < -1) vy = 1;
+
+                const len = Math.hypot(vx, vy) || 1;
+                dirX = vx / len;
+                dirY = vy / len;
+            }
+
+            const perpX = -dirY;
+            const perpY = dirX;
+            const eyeForward = headRadius * 0.36;
+            const eyeSide = headRadius * 0.45;
+            const eyeRadius = Math.max(1.8, cellSize * 0.095);
+
+            // Oczy węża
+            targetCtx.fillStyle = '#04100c';
+            targetCtx.beginPath();
+            targetCtx.arc(
+                headPt.x + dirX * eyeForward + perpX * eyeSide,
+                headPt.y + dirY * eyeForward + perpY * eyeSide,
+                eyeRadius,
+                0,
+                Math.PI * 2
+            );
+            targetCtx.arc(
+                headPt.x + dirX * eyeForward - perpX * eyeSide,
+                headPt.y + dirY * eyeForward - perpY * eyeSide,
+                eyeRadius,
+                0,
+                Math.PI * 2
+            );
+            targetCtx.fill();
+
+            targetCtx.restore();
+        }
+
+        /* ============================================================================
+           3. LOGIKA GŁÓWNEJ GRY NA ARENIE
+           ============================================================================ */
+
+        function resizeGameCanvas() {
+            const inGame = document.body.classList.contains('in-game');
+
+            if (inGame) {
+                const hudEl = document.querySelector('.hud');
+                const mobileCtrlEl = document.querySelector('.mobile-controls');
+
+                const hudHeight = hudEl ? hudEl.offsetHeight : 60;
+                const energyHeight = energyBarWrap.classList.contains('visible') ? 16 : 0;
+                const mobileVisible = mobileCtrlEl && window.getComputedStyle(mobileCtrlEl).display !== 'none';
+                const mobileHeight = mobileVisible ? mobileCtrlEl.offsetHeight + 12 : 0;
+
+                const availW = window.innerWidth - 24;
+                const availH = window.innerHeight - hudHeight - energyHeight - mobileHeight - 36;
+                const boardSize = Math.max(240, Math.floor(Math.min(availW, availH)));
+
+                canvasContainer.style.width = `${boardSize}px`;
+                canvasContainer.style.height = `${boardSize}px`;
+                canvas.width = boardSize;
+                canvas.height = boardSize;
+            } else {
+                canvasContainer.style.width = '';
+                canvasContainer.style.height = '';
+                const rect = canvasContainer.getBoundingClientRect();
+                const size = Math.max(240, Math.floor(rect.width || 440));
+                canvas.width = size;
+                canvas.height = size;
+            }
+
+            gridSize = canvas.width / tileCount;
+        }
+
+        function isCellOccupied(x, y, includeSnake = true) {
+            if (includeSnake && snake.some(s => s.x === x && s.y === y)) return true;
+            if (obstacles.some(o => o.x === x && o.y === y)) return true;
+            if (crystal && crystal.x === x && crystal.y === y) return true;
+            if (supernova && supernova.x === x && supernova.y === y) return true;
+            return false;
+        }
+
+        function spawnObstacles() {
+            obstacles = [];
+            const modeCfg = MODES[currentMode];
+            if (modeCfg.obstacleRatio <= 0) return;
+
+            const count = Math.floor(tileCount * tileCount * modeCfg.obstacleRatio);
+            const mid = Math.floor(tileCount / 2);
+
+            for (let i = 0; i < count; i++) {
+                let attempts = 0;
+                while (attempts < 100) {
+                    const rx = Math.floor(Math.random() * tileCount);
+                    const ry = Math.floor(Math.random() * tileCount);
+                    // Bezpieczna strefa startowa na środku planszy
+                    const nearStart = Math.abs(rx - mid) <= 4 && Math.abs(ry - mid) <= 2;
+
+                    if (!nearStart && !isCellOccupied(rx, ry, true)) {
+                        obstacles.push({ x: rx, y: ry });
+                        break;
+                    }
+                    attempts++;
+                }
+            }
+        }
+
+        function spawnCrystal() {
+            let attempts = 0;
+            while (attempts < 300) {
+                const rx = Math.floor(Math.random() * tileCount);
+                const ry = Math.floor(Math.random() * tileCount);
+                if (!isCellOccupied(rx, ry, true)) {
+                    crystal = { x: rx, y: ry };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnSupernova() {
+            let attempts = 0;
+            while (attempts < 200) {
+                const rx = Math.floor(Math.random() * tileCount);
+                const ry = Math.floor(Math.random() * tileCount);
+                if (!isCellOccupied(rx, ry, true)) {
+                    supernova = { x: rx, y: ry, ttl: 65, maxTtl: 65 };
+                    return;
+                }
+                attempts++;
+            }
+        }
+
+        function spawnBurst(gx, gy, color) {
+            const cx = gx * gridSize + gridSize * 0.5;
+            const cy = gy * gridSize + gridSize * 0.5;
+            for (let i = 0; i < 14; i++) {
+                const angle = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+                const speed = 1.6 + Math.random() * 2.8;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    color
+                });
+            }
+        }
+
+        function startGame() {
+            document.body.classList.add('in-game');
+            updateConfigUI();
+
+            const mid = Math.floor(tileCount / 2);
+            snake = [
+                { x: mid, y: mid },
+                { x: mid - 1, y: mid },
+                { x: mid - 2, y: mid }
+            ];
+            prevSnake = snake.map(s => ({ ...s }));
+
+            dx = 1;
+            dy = 0;
+            directionQueue = [];
+            score = 0;
+            crystalsCollected = 0;
+            survivalEnergy = 100;
+            supernova = null;
+            particles = [];
+
+            scoreEl.textContent = '0';
+            energyBarWrap.classList.toggle('visible', MODES[currentMode].survival);
+            energyBarFill.style.width = '100%';
+
+            resizeGameCanvas();
+            spawnObstacles();
+            spawnCrystal();
+
+            menuOverlay.classList.add('hidden');
+            pauseOverlay.classList.add('hidden');
+            gameoverOverlay.classList.add('hidden');
+
+            isGameRunning = true;
+            isPaused = false;
+            pauseBtn.textContent = 'Pauza';
+            lastLogicTime = performance.now();
+        }
+
+        function togglePause() {
+            if (!isGameRunning) return;
+            isPaused = !isPaused;
+            pauseOverlay.classList.toggle('hidden', !isPaused);
+            pauseBtn.textContent = isPaused ? 'Wznów' : 'Pauza';
+            if (!isPaused) {
+                lastLogicTime = performance.now();
+            }
+        }
+
+        function returnToMenu() {
+            document.body.classList.remove('in-game');
+            isGameRunning = false;
+            isPaused = false;
+            pauseOverlay.classList.add('hidden');
+            gameoverOverlay.classList.add('hidden');
+            menuOverlay.classList.remove('hidden');
+            energyBarWrap.classList.remove('visible');
+            updateConfigUI();
+            resizeGameCanvas();
+            initBackgroundSimulation();
+        }
+
+        function triggerGameOver() {
+            isGameRunning = false;
+            isPaused = false;
+
+            const isNewRecord = score > 0 && score >= highScore;
+            newRecordBadge.classList.toggle('hidden', !isNewRecord);
+
+            gameoverSummary.textContent = `${MODES[currentMode].name} • ${tileCount}×${tileCount} • ${SPEEDS[currentSpeedKey].name}`;
+            finalScoreEl.textContent = score;
+            finalHighscoreEl.textContent = highScore;
+
+            gameoverOverlay.classList.remove('hidden');
+        }
+
+        function stepGameLogic() {
+            if (!isGameRunning || isPaused) return;
+
+            prevSnake = snake.map(s => ({ ...s }));
+
+            if (directionQueue.length > 0) {
+                const nextDir = directionQueue.shift();
+                dx = nextDir.x;
+                dy = nextDir.y;
+            }
+
+            const modeCfg = MODES[currentMode];
+            const speedCfg = SPEEDS[currentSpeedKey];
+            const theme = THEMES[currentThemeKey];
+
+            let nextX = snake[0].x + dx;
+            let nextY = snake[0].y + dy;
+
+            if (modeCfg.wrapWalls) {
+                nextX = (nextX + tileCount) % tileCount;
+                nextY = (nextY + tileCount) % tileCount;
+            } else {
+                if (nextX < 0 || nextX >= tileCount || nextY < 0 || nextY >= tileCount) {
+                    triggerGameOver();
+                    return;
+                }
+            }
+
+            // Kolizja z własnym ciałem (z wyłączeniem ostatniego segmentu ogona, który zniknie)
+            if (snake.slice(0, -1).some(s => s.x === nextX && s.y === nextY)) {
+                triggerGameOver();
+                return;
+            }
+
+            // Kolizja z pylonami
+            if (obstacles.some(o => o.x === nextX && o.y === nextY)) {
+                triggerGameOver();
+                return;
+            }
+
+            const newHead = { x: nextX, y: nextY };
+            snake.unshift(newHead);
+
+            let grew = false;
+
+            if (newHead.x === crystal.x && newHead.y === crystal.y) {
+                grew = true;
+                crystalsCollected++;
+                const gained = Math.round(speedCfg.points * modeCfg.bonusMultiplier);
+                score += gained;
+                scoreEl.textContent = score;
+
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.textContent = highScore;
+                    saveHighScore(highScore);
+                }
+
+                if (modeCfg.survival) {
+                    survivalEnergy = Math.min(100, survivalEnergy + 34);
+                }
+
+                spawnBurst(newHead.x, newHead.y, theme.crystalLight);
+                spawnCrystal();
+
+                if (!supernova && crystalsCollected % 5 === 0) {
+                    spawnSupernova();
+                }
+            } else if (supernova && newHead.x === supernova.x && newHead.y === supernova.y) {
+                grew = true;
+                const bonus = Math.round(speedCfg.points * 3 * modeCfg.bonusMultiplier);
+                score += bonus;
+                scoreEl.textContent = score;
+
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.textContent = highScore;
+                    saveHighScore(highScore);
+                }
+
+                if (modeCfg.survival) {
+                    survivalEnergy = 100;
+                }
+
+                spawnBurst(newHead.x, newHead.y, theme.accentLight);
+                supernova = null;
+            }
+
+            if (!grew) {
+                snake.pop();
+            }
+
+            if (supernova) {
+                supernova.ttl--;
+                if (supernova.ttl <= 0) {
+                    supernova = null;
+                }
+            }
+
+            if (modeCfg.survival) {
+                survivalEnergy -= 2.4;
+                energyBarFill.style.width = `${Math.max(0, survivalEnergy)}%`;
+                if (survivalEnergy <= 0) {
+                    triggerGameOver();
+                    return;
+                }
+            }
+        }
+
+        function drawGameScene(interp) {
+            const theme = THEMES[currentThemeKey];
+            const modeCfg = MODES[currentMode];
+            gridSize = canvas.width / tileCount;
+
+            ctx.fillStyle = theme.bgDeep;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Pełne pole zaokrąglonych kafelków szachownicy na głównej arenie
+            const gap = Math.max(1.5, gridSize * 0.07);
+            const radius = Math.max(3, gridSize * 0.18);
+
+            for (let r = 0; r < tileCount; r++) {
+                for (let c = 0; c < tileCount; c++) {
+                    const px = c * gridSize + gap * 0.5;
+                    const py = r * gridSize + gap * 0.5;
+                    const size = gridSize - gap;
+
+                    ctx.fillStyle = (r + c) % 2 === 0 ? theme.tileA : theme.tileB;
+                    ctx.beginPath();
+                    ctx.roundRect(px, py, size, size, radius);
+                    ctx.fill();
+
+                    ctx.strokeStyle = theme.tileBorder;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Oznaczenie krawędzi portalu w trybie Bez ścian
+            if (modeCfg.wrapWalls) {
+                ctx.save();
+                ctx.strokeStyle = theme.accent + '88';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([10, 8]);
+                ctx.lineDashOffset = -animTime * 22;
+                ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+                ctx.restore();
+            }
+
+            // Pylony
+            obstacles.forEach(obs => {
+                drawPylonEntity(
+                    ctx,
+                    obs.x * gridSize + gridSize * 0.5,
+                    obs.y * gridSize + gridSize * 0.5,
+                    gridSize,
+                    theme
+                );
+            });
+
+            // Kryształ Energii
+            if (crystal) {
+                drawCrystalEntity(
+                    ctx,
+                    crystal.x * gridSize + gridSize * 0.5,
+                    crystal.y * gridSize + gridSize * 0.5,
+                    gridSize,
+                    theme
+                );
+            }
+
+            // Rdzeń Supernowej
+            if (supernova) {
+                drawSupernovaEntity(
+                    ctx,
+                    supernova.x * gridSize + gridSize * 0.5,
+                    supernova.y * gridSize + gridSize * 0.5,
+                    gridSize,
+                    theme,
+                    supernova.ttl / supernova.maxTtl
+                );
+            }
+
+            // Ciągły wąż gracza
+            if (snake.length > 0) {
+                drawSmoothSnake(
+                    ctx,
+                    snake,
+                    prevSnake,
+                    isGameRunning && !isPaused ? interp : 1,
+                    gridSize,
+                    0,
+                    0,
+                    tileCount,
+                    tileCount,
+                    theme,
+                    modeCfg.survival ? survivalEnergy / 100 : null
+                );
+            }
+
+            // Cząsteczki rozbłysków
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.045;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /* ============================================================================
+           4. GŁÓWNA PĘTLA ANIMACJI (60 FPS)
+           ============================================================================ */
+
+        function mainAnimationLoop(timestamp) {
+            animTime = timestamp * 0.001;
+
+            const currentInterval = SPEEDS[currentSpeedKey].interval;
+            const isMenuVisible = !document.body.classList.contains('in-game');
+
+            // Animowane tło działa i renderuje się wyłącznie wtedy, gdy widoczne jest menu główne
+            if (isMenuVisible) {
+                if (!bgState.lastTick) bgState.lastTick = timestamp;
+                if (timestamp - bgState.lastTick >= currentInterval) {
+                    updateBackgroundSimulation();
+                    bgState.lastTick = timestamp;
+                }
+                const bgInterp = Math.min(1, (timestamp - bgState.lastTick) / currentInterval);
+                drawBackgroundScene(bgInterp);
+            }
+
+            // Aktualizacja głównej rozgrywki
+            if (isGameRunning && !isPaused) {
+                if (timestamp - lastLogicTime >= currentInterval) {
+                    stepGameLogic();
+                    lastLogicTime = timestamp;
+                }
+            }
+            const gameInterp = isGameRunning && !isPaused
+                ? Math.min(1, (timestamp - lastLogicTime) / currentInterval)
+                : 1;
+            drawGameScene(gameInterp);
+
+            requestAnimationFrame(mainAnimationLoop);
+        }
+
+        /* ============================================================================
+           5. OBSŁUGA STEROWANIA I INTERAKCJI W MENU
+           ============================================================================ */
+
+        function queueDirection(dirName) {
+            if (!isGameRunning || isPaused) return;
+
+            const lastPlanned = directionQueue.length > 0
+                ? directionQueue[directionQueue.length - 1]
+                : { x: dx, y: dy };
+
+            let next = null;
+            if (dirName === 'UP' && lastPlanned.y === 0) next = { x: 0, y: -1 };
+            else if (dirName === 'DOWN' && lastPlanned.y === 0) next = { x: 0, y: 1 };
+            else if (dirName === 'LEFT' && lastPlanned.x === 0) next = { x: -1, y: 0 };
+            else if (dirName === 'RIGHT' && lastPlanned.x === 0) next = { x: 1, y: 0 };
+
+            if (next && directionQueue.length < 2) {
+                directionQueue.push(next);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+
+            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+                e.preventDefault();
+            }
+
+            if (key === ' ' || key === 'p') {
+                if (isGameRunning) togglePause();
+                return;
+            }
+
+            if (key === 'enter' && !isGameRunning) {
+                if (!gameoverOverlay.classList.contains('hidden')) {
+                    startGame();
+                } else if (!menuOverlay.classList.contains('hidden')) {
+                    startGame();
+                }
+                return;
+            }
+
+            if (key === 'arrowup' || key === 'w') queueDirection('UP');
+            else if (key === 'arrowdown' || key === 's') queueDirection('DOWN');
+            else if (key === 'arrowleft' || key === 'a') queueDirection('LEFT');
+            else if (key === 'arrowright' || key === 'd') queueDirection('RIGHT');
+        });
+
+        // Przyciski dotykowe pod planszą
+        document.querySelectorAll('.ctrl-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                queueDirection(btn.dataset.dir);
+            });
+        });
+
+        // Gesty przesunięcia palcem (swipe) na ekranie areny
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.changedTouches.length > 0) {
+                touchStartX = e.changedTouches[0].clientX;
+                touchStartY = e.changedTouches[0].clientY;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length === 0) return;
+            const diffX = e.changedTouches[0].clientX - touchStartX;
+            const diffY = e.changedTouches[0].clientY - touchStartY;
+
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                if (Math.abs(diffX) > 22) queueDirection(diffX > 0 ? 'RIGHT' : 'LEFT');
+            } else {
+                if (Math.abs(diffY) > 22) queueDirection(diffY > 0 ? 'DOWN' : 'UP');
+            }
+        }, { passive: true });
+
+        // Kliknięcia w opcje menu głównego — natychmiastowa aktualizacja tła i motywu
+        modeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                currentMode = card.dataset.mode;
+                updateConfigUI();
+                spawnBgObstacles();
+            });
+        });
+
+        sizeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentSizeKey = btn.dataset.size;
+                updateConfigUI();
+                resizeGameCanvas();
+                initBackgroundSimulation();
+            });
+        });
+
+        speedButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentSpeedKey = btn.dataset.speed;
+                updateConfigUI();
+            });
+        });
+
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentThemeKey = btn.dataset.theme;
+                updateConfigUI();
+            });
+        });
+
+        // Przyciski nawigacji
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+        menuBtn.addEventListener('click', returnToMenu);
+        hudMenuBtn.addEventListener('click', returnToMenu);
+        pauseBtn.addEventListener('click', togglePause);
+        resumeBtn.addEventListener('click', togglePause);
+        pauseMenuBtn.addEventListener('click', returnToMenu);
+
+        window.addEventListener('resize', () => {
+            resizeGameCanvas();
+            initBackgroundSimulation();
+        });
+
+        // Start aplikacji po załadowaniu okna
+        window.onload = function () {
+            updateConfigUI();
+            resizeGameCanvas();
+            initBackgroundSimulation();
+            requestAnimationFrame(mainAnimationLoop);
+        };
+    </script>
+</body>
+</html>

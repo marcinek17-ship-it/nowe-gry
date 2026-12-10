@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Soul Weaver: Dark Graveyard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      background-color: #050308;
+    }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    
+    .glow-purple { text-shadow: 0 0 15px rgba(168, 85, 247, 0.65); }
+    .glow-gold { text-shadow: 0 0 15px rgba(245, 158, 11, 0.7); }
+    .glow-red { text-shadow: 0 0 15px rgba(239, 68, 68, 0.75); }
+    .glow-sky { text-shadow: 0 0 15px rgba(56, 189, 248, 0.7); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(10, 6, 18, 0.8); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.4); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.8); }
+
+    @keyframes chestShake {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      15% { transform: translateY(-8px) rotate(-6deg) scale(1.08); }
+      30% { transform: translateY(-4px) rotate(6deg) scale(1.12); }
+      45% { transform: translateY(-10px) rotate(-5deg) scale(1.15); }
+      60% { transform: translateY(-6px) rotate(5deg) scale(1.18); }
+      75% { transform: translateY(-14px) rotate(-3deg) scale(1.22); }
+      90% { transform: translateY(-4px) rotate(3deg) scale(1.25); }
+    }
+    .animate-chest-shake {
+      animation: chestShake 0.9s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
+
+    @keyframes lootRise {
+      0% { opacity: 0; transform: scale(0.35) translateY(60px); }
+      60% { opacity: 1; transform: scale(1.08) translateY(-10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-loot-rise {
+      animation: lootRise 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .border-tier-common { border-color: #94a3b8; }
+    .border-tier-uncommon { border-color: #22c55e; }
+    .border-tier-rare { border-color: #3b82f6; }
+    .border-tier-epic { border-color: #a855f7; }
+    .border-tier-legendary { border-color: #f59e0b; }
+
+    .glow-tier-common { box-shadow: 0 0 18px rgba(148, 163, 184, 0.3); }
+    .glow-tier-uncommon { box-shadow: 0 0 22px rgba(34, 197, 94, 0.45); }
+    .glow-tier-rare { box-shadow: 0 0 25px rgba(59, 130, 246, 0.55); }
+    .glow-tier-epic { box-shadow: 0 0 30px rgba(168, 85, 247, 0.65); }
+    .glow-tier-legendary { box-shadow: 0 0 35px rgba(245, 158, 11, 0.75); }
+  </style>
+</head>
+<body class="w-screen h-screen relative bg-[#06040a] text-gray-100 overflow-hidden select-none">
+
+  <!-- MAIN CANVAS -->
+  <canvas id="gameCanvas" class="w-full h-full block bg-black"></canvas>
+
+  <!-- TOP BAR (MENU ONLY) -->
+  <div id="globalTopBar" class="absolute top-3 right-3 z-30 flex items-center gap-2">
+    <div id="topGoldBadge" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-950/80 hover:bg-amber-900/80 border border-amber-500/60 backdrop-blur-md shadow-lg text-xs font-mono font-bold text-amber-300 transition" title="Soul Gold">
+      <span class="text-sm">🪙</span>
+      <span id="menuGoldDisplay">0</span>
+    </div>
+
+    <button id="btnLangToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/50 backdrop-blur-md text-xs font-cinzel font-bold text-purple-200 transition active:scale-95 shadow-lg">
+      <span id="langFlag">🇬🇧</span>
+      <span id="langCode">EN</span>
+    </button>
+
+    <button id="btnOpenSettings" class="p-2 rounded-xl bg-black/70 hover:bg-purple-950/90 border border-purple-600/50 backdrop-blur-md text-sm text-purple-300 transition active:scale-95 shadow-lg" title="Settings">
+      ⚙️
+    </button>
+  </div>
+
+  <!-- MAIN MENU MODAL -->
+  <div id="menuModal" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-gradient-to-t from-black via-black/85 to-[#0b0816]/90 backdrop-blur-sm">
+    <div class="text-center max-w-xl w-full mb-6 relative">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-950/80 border border-purple-500/50 text-purple-300 text-xs font-cinzel font-bold tracking-widest uppercase mb-3 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
+        <span>⚔️</span>
+        <span data-i18n="menu_subtitle">DARK SURVIVAL ROGUELITE</span>
+      </div>
+      <h1 class="font-cinzel text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-fuchsia-200 to-indigo-300 tracking-wider glow-purple mb-2">
+        SOUL WEAVER
+      </h1>
+      <p class="font-cinzel text-xs sm:text-sm text-purple-300/80 tracking-widest uppercase" data-i18n="menu_sub2">
+        POZIOM 1: PRZEKLĘTY CMENTARZ (05:00 / 500 WROGÓW)
+      </p>
+    </div>
+
+    <!-- Active Hero Card -->
+    <div id="menuEquippedCard" class="w-full max-w-md bg-[#130f24]/90 hover:bg-[#181330]/95 border-2 border-purple-600/60 hover:border-purple-400 rounded-2xl p-3.5 sm:p-4 mb-5 flex items-center justify-between cursor-pointer transition shadow-[0_0_30px_rgba(147,51,234,0.25)] active:scale-98">
+      <div class="flex items-center gap-3">
+        <div id="menuHeroIcon" class="w-12 h-12 rounded-xl bg-purple-950/90 border border-purple-400/60 flex items-center justify-center text-2xl shadow-inner">
+          🧙
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="menuHeroName" class="font-cinzel text-base sm:text-lg font-bold text-gray-100">SHADOW CULTIST</h3>
+            <span id="menuHeroRank" class="text-[10px] font-mono px-2 py-0.5 rounded-full border border-gray-600 bg-gray-900 text-gray-300 font-bold uppercase">COMMON</span>
+          </div>
+          <div class="flex items-center gap-3 mt-1">
+            <span id="menuHeroShards" class="text-xs font-mono font-bold text-fuchsia-300">🔮 0</span>
+            <span id="menuHeroPuzzles" class="text-xs font-mono font-bold text-teal-300">🧩 0</span>
+          </div>
+        </div>
+      </div>
+      <span class="text-xs font-cinzel font-bold text-purple-400 flex items-center gap-1">
+        <span data-i18n="menu_manage">MANAGE</span> ➔
+      </span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="w-full max-w-md flex flex-col gap-2.5">
+      <button id="btnStartGame" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 hover:from-purple-600 hover:via-fuchsia-500 hover:to-indigo-500 text-white font-cinzel font-extrabold text-base tracking-widest shadow-[0_0_30px_rgba(192,38,211,0.5)] border border-purple-300/40 transition active:scale-95 flex items-center justify-center gap-2">
+        <span>⚔️</span>
+        <span data-i18n="btn_enter_graveyard">ROZPOCZNIJ POZIOM 1</span>
+      </button>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnOpenHeroSelect" class="py-2.5 px-2 rounded-xl bg-purple-950/70 hover:bg-purple-900/90 border border-purple-600/50 text-purple-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">🧙</span>
+          <span data-i18n="btn_heroes">HEROES</span>
+        </button>
+
+        <button id="btnOpenVault" class="py-2.5 px-2 rounded-xl bg-sky-950/70 hover:bg-sky-900/90 border border-sky-500/50 text-sky-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">📦</span>
+          <span data-i18n="btn_vault">VAULT</span>
+        </button>
+
+        <button id="btnOpenShop" class="py-2.5 px-2 rounded-xl bg-amber-950/70 hover:bg-amber-900/90 border border-amber-600/50 text-amber-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex flex-col items-center gap-1 shadow-md">
+          <span class="text-base">⚒️</span>
+          <span data-i18n="btn_forge">FORGE</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="absolute inset-0 pointer-events-none z-20 flex flex-col justify-between p-3 sm:p-5 hidden">
+    <!-- Top HUD: XP Bar, Stats & Boss -->
+    <div class="w-full flex flex-col gap-2">
+      <!-- XP Bar -->
+      <div class="w-full flex items-center gap-2 sm:gap-3">
+        <span class="text-xs sm:text-sm font-cinzel font-extrabold text-purple-300 tracking-wider flex-shrink-0">
+          LVL <span id="hudLevel" class="text-white text-base">1</span>
+        </span>
+        <div class="flex-1 h-3 sm:h-3.5 bg-black/75 rounded-full border border-purple-600/40 p-0.5 overflow-hidden backdrop-blur-sm shadow-[0_0_12px_rgba(168,85,247,0.3)]">
+          <div id="hudXpFill" class="h-full bg-gradient-to-r from-purple-700 via-violet-500 to-indigo-400 rounded-full transition-all duration-150" style="width: 0%;"></div>
+        </div>
+        <span id="hudXpText" class="text-[10px] sm:text-[11px] font-mono text-purple-300/80 w-16 text-right flex-shrink-0">0 / 15</span>
+      </div>
+
+      <!-- Top Row Stats -->
+      <div class="flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm font-mono mt-1">
+        <!-- Survival Timer -->
+        <div class="flex items-center gap-2 bg-black/65 px-3 py-1.5 rounded-xl border border-purple-800/50 backdrop-blur-md">
+          <span class="text-purple-400">⏳</span>
+          <span id="hudTimer" class="font-bold text-white tracking-widest text-xs sm:text-base">00:00</span>
+          <span class="text-[10px] text-purple-400 font-cinzel font-bold">/ 05:00</span>
+        </div>
+
+        <!-- Aim Toggle -->
+        <button id="btnQuickAimToggle" class="pointer-events-auto flex items-center gap-1.5 bg-purple-950/80 hover:bg-purple-900 border border-purple-500/70 px-3 py-1.5 rounded-xl text-xs font-cinzel font-bold text-purple-200 shadow-md transition active:scale-95 cursor-pointer" title="Toggle Aim Mode">
+          <span>🎯</span>
+          <span id="hudAimModeText">AUTO-AIM</span>
+        </button>
+
+        <!-- HP Bar -->
+        <div class="flex items-center gap-2 bg-black/65 px-3 py-1.5 rounded-xl border border-red-900/60 backdrop-blur-md">
+          <span class="text-red-500">❤️</span>
+          <div class="w-16 sm:w-28 h-2.5 bg-red-950/80 rounded-full overflow-hidden border border-red-700/40">
+            <div id="hudHpFill" class="h-full bg-gradient-to-r from-red-600 to-rose-400 rounded-full transition-all duration-100" style="width: 100%;"></div>
+          </div>
+          <span id="hudHpText" class="text-[10px] sm:text-[11px] text-red-200">100/100</span>
+        </div>
+
+        <!-- Dynamic Kills Counter & Gold -->
+        <div class="flex items-center gap-2 sm:gap-3 bg-black/65 px-3 py-1.5 rounded-xl border border-purple-800/50 backdrop-blur-md">
+          <div class="flex items-center gap-1 text-amber-300 font-bold">
+            <span>🪙</span>
+            <span id="hudGold">0</span>
+          </div>
+
+          <!-- Dynamic 500 Kills / Boss Flag -->
+          <div class="flex items-center gap-1 text-purple-200 font-bold" title="Horde Target Quota">
+            <span id="hudKillsIcon">💀</span>
+            <span id="hudKills" class="font-mono text-xs sm:text-sm">0 / 500</span>
+          </div>
+
+          <button id="btnInGameSettings" class="pointer-events-auto ml-1 p-1 hover:text-white text-purple-300 transition active:scale-90" title="Settings">
+            ⚙️
+          </button>
+        </div>
+      </div>
+
+      <!-- Boss Bar -->
+      <div id="hudBossBar" class="w-full max-w-xl mx-auto flex flex-col gap-1 items-center bg-black/75 p-2 rounded-xl border border-red-600/70 shadow-[0_0_20px_rgba(239,68,68,0.4)] backdrop-blur-md hidden transition-all">
+        <div class="w-full flex justify-between items-center text-xs font-cinzel font-bold text-red-300 px-1">
+          <span id="bossNameDisplay">👑 MALAKOR, GRAVEYARD ABYSS</span>
+          <span id="bossPhaseText" class="text-[10px] text-amber-400 uppercase">Phase 1</span>
+        </div>
+        <div class="w-full h-3 bg-red-950/90 rounded-full overflow-hidden border border-red-700/50">
+          <div id="bossHpFill" class="h-full bg-gradient-to-r from-red-700 via-rose-500 to-amber-500 rounded-full transition-all duration-100" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="w-full flex flex-wrap justify-between items-end gap-2">
+      <div id="hudSpellsDock" class="flex items-center gap-2 bg-black/65 p-2 rounded-2xl border border-purple-800/50 backdrop-blur-md shadow-lg pointer-events-auto"></div>
+
+      <div class="hidden sm:flex flex-col gap-1 bg-black/65 p-2.5 rounded-xl border border-purple-900/40 text-[10px] text-gray-400 font-mono backdrop-blur-md">
+        <div class="flex items-center gap-2"><span class="text-sm">🥩</span> <span class="text-red-300">+35 HP</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">🧲</span> <span class="text-sky-300">Magnes (Obszar 650px)</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">💣</span> <span class="text-amber-300">Bomba (Fala 480px)</span></div>
+        <div class="flex items-center gap-2"><span class="text-sm">⏱️</span> <span class="text-indigo-300">Freeze 4s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEROES SELECT MODAL -->
+  <div id="heroSelectModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[94vh] flex flex-col bg-gradient-to-b from-[#13101c] via-[#0c0a13] to-[#06050a] border-2 border-purple-600/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.35)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/50 pb-3 mb-3">
+        <div>
+          <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-violet-300 to-indigo-200 tracking-wider glow-purple flex items-center gap-2">
+            <span>🧙</span>
+            <span data-i18n="hero_select_title">HERO ROSTER</span>
+          </h2>
+          <p class="text-xs text-purple-300/80" data-i18n="hero_select_sub">Sześciu adeptów. Wybierz postać do ekspedycji lub wejdź do Komnaty.</p>
+        </div>
+        <button id="btnCloseHeroSelect" class="py-1.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs tracking-wider border border-gray-700 transition active:scale-95">
+          ✕ <span data-i18n="btn_close">CLOSE</span>
+        </button>
+      </div>
+
+      <div id="heroListContainer" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pr-1 mb-2"></div>
+    </div>
+  </div>
+
+  <!-- HERO SANCTUM MODAL (5-TIER EVOLUTION, SHARDS & PUZZLES) -->
+  <div id="heroSanctumModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[95vh] flex flex-col bg-gradient-to-b from-[#140f24] via-[#0b0817] to-[#05030a] border-2 border-purple-500/80 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(168,85,247,0.4)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/60 pb-3 mb-4">
+        <div class="flex items-center gap-3">
+          <button id="btnBackFromSanctum" class="py-1.5 px-3.5 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-600/50 text-xs font-cinzel font-bold text-purple-200 transition active:scale-95 flex items-center gap-1.5 shadow-md">
+            <span>⬅</span>
+            <span data-i18n="btn_back_roster">POWRÓT</span>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="sanctumHeroName" class="font-cinzel text-lg sm:text-xl font-extrabold text-gray-100 glow-purple">SHADOW CULTIST</h2>
+              <span id="sanctumRankBadge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-gray-600 bg-gray-900 text-gray-300 font-bold tracking-wider">COMMON</span>
+            </div>
+            <p id="sanctumHeroSub" class="text-xs text-purple-300/80" data-i18n="sanctum_sub">Komnata doskonalenia mocy i ewolucji esencji</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold">
+            <span>🪙</span>
+            <span id="sanctumGoldDisplay">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-950/80 border border-fuchsia-500/60 text-fuchsia-300 text-xs font-mono font-bold shadow-[0_0_12px_rgba(217,70,239,0.3)]" title="Hero Shards">
+            <span>🔮</span>
+            <span id="sanctumShardsDisplay">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-950/80 border border-teal-500/60 text-teal-300 text-xs font-mono font-bold shadow-[0_0_12px_rgba(20,184,166,0.3)]" title="Hero Puzzles">
+            <span>🧩</span>
+            <span id="sanctumPuzzlesDisplay">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 pr-1">
+        <!-- LEFT COLUMN: INTEGRATED HERO ARMORY -->
+        <div class="md:col-span-6 flex flex-col bg-[#0b0817]/90 border border-purple-800/60 rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2 mb-3">
+            <h3 class="font-cinzel text-sm font-bold text-purple-200 flex items-center gap-2">
+              <span>🛡️</span>
+              <span data-i18n="armory_title">ZBROJOWNIA BOHATERA</span>
+            </h3>
+            <span class="text-[11px] text-purple-400/80 font-mono" id="armoryItemCount">0 przedmiotów</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 mb-3">
+            <button id="btnArmoryFilterAll" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-900 text-white transition active:scale-95 shadow" data-armory-filter="ALL" data-i18n="filter_all">WSZYSTKO</button>
+            <button id="btnArmoryFilterWeapon" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="WEAPON" data-i18n="filter_weapon">⚔️ BROŃ</button>
+            <button id="btnArmoryFilterArmor" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="ARMOR" data-i18n="filter_armor">🛡️ SZATA</button>
+            <button id="btnArmoryFilterRelic" class="py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95" data-armory-filter="RELIC" data-i18n="filter_relic">💍 RELIKT</button>
+          </div>
+
+          <div id="armoryItemList" class="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto space-y-2 pr-1 mb-4"></div>
+
+          <div class="border-t border-purple-900/60 pt-3">
+            <div class="text-[11px] font-cinzel font-bold text-purple-300 mb-2 flex items-center gap-1.5">
+              <span>✨</span>
+              <span data-i18n="armory_active_slots">AKTYWNE WYPOSAŻENIE</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2" id="armoryActiveSlots"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: 5 STATS PROGRESSION & EVOLUTION -->
+        <div class="md:col-span-6 flex flex-col justify-between bg-[#0b0817]/90 border border-purple-800/60 rounded-2xl p-4 shadow-inner">
+          <div>
+            <div class="flex items-center justify-between border-b border-purple-900/50 pb-2 mb-3">
+              <h3 class="font-cinzel text-sm font-bold text-purple-200 flex items-center gap-2">
+                <span>📈</span>
+                <span data-i18n="hero_stats_title">ROZWÓJ STATYSTYK BOHATERA</span>
+              </h3>
+              <span id="sanctumPipsCapLabel" class="text-[11px] font-mono text-purple-400/80">(MAKS. 5 KRESEK)</span>
+            </div>
+
+            <div id="sanctumStatsList" class="space-y-3"></div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-purple-900/60">
+            <div id="sanctumEvolveBanner" class="p-3.5 rounded-xl border flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUL FORGE MODAL -->
+  <div id="shopModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-4xl w-full max-h-[94vh] flex flex-col bg-gradient-to-b from-[#171220] via-[#0e0c16] to-[#07060b] border-2 border-amber-600/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(245,158,11,0.3)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b border-purple-900/50 pb-3 mb-3">
+        <div>
+          <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-amber-300 tracking-wider glow-gold flex items-center gap-2">
+            <span>⚒️</span>
+            <span data-i18n="shop_title">SOUL FORGE</span>
+          </h2>
+          <p class="text-xs text-amber-200/70" data-i18n="shop_sub">Transmute gathered souls into eternal power</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-black/70 border border-amber-500/50 px-3.5 py-1.5 rounded-xl text-amber-300 font-mono font-bold text-sm sm:text-base">
+          <span>🪙</span>
+          <span id="shopBankedGold">0</span>
+        </div>
+      </div>
+
+      <div id="shopGrid" class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 pr-1 mb-3"></div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-purple-900/50">
+        <button id="btnCloseShop" class="py-2.5 px-6 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs sm:text-sm tracking-wider border border-gray-700 transition active:scale-95" data-i18n="btn_back">
+          BACK
+        </button>
+        <button id="btnResetSave" class="py-2 px-3 text-[11px] text-red-400 hover:text-red-300 transition" data-i18n="btn_reset_save">
+          Reset Progress
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREASURE VAULT MODAL (CHESTS & STRICT FUSION 3➔1) -->
+  <div id="vaultModal" class="absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-5xl w-full max-h-[95vh] flex flex-col bg-gradient-to-b from-[#101426] via-[#090b16] to-[#04060c] border-2 border-sky-500/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_60px_rgba(56,189,248,0.35)] relative overflow-hidden">
+      <div class="flex flex-wrap justify-between items-center gap-2.5 border-b border-sky-900/60 pb-3 mb-3">
+        <div class="flex items-center gap-3">
+          <div>
+            <h2 class="font-cinzel text-xl sm:text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-indigo-300 to-purple-200 tracking-wider flex items-center gap-2">
+              <span>📦</span>
+              <span data-i18n="vault_title">TREASURE VAULT</span>
+            </h2>
+            <p class="text-xs text-sky-300/80" data-i18n="vault_sub">Otwieraj skrzynie ze sprzętem i puzzlami bohaterów</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold">
+            <span>🪙</span>
+            <span id="vaultBankedGold">0</span>
+          </div>
+          <div class="flex bg-black/70 border border-sky-700/60 rounded-xl p-1 text-xs font-cinzel font-bold">
+            <button id="btnTabChests" class="px-3.5 py-1 rounded-lg bg-sky-900/80 text-sky-100 transition active:scale-95 shadow" data-i18n="tab_chests">SKRZYNIE</button>
+            <button id="btnTabFusion" class="px-3.5 py-1 rounded-lg text-gray-400 hover:text-sky-200 transition active:scale-95" data-i18n="tab_fusion">ŁĄCZENIE (3➔1)</button>
+          </div>
+          <button id="btnCloseVault" class="py-1.5 px-3.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-gray-300 font-cinzel font-bold text-xs border border-gray-700 transition active:scale-95">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="vaultChestsTab" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-1"></div>
+
+      <div id="vaultFusionTab" class="flex-1 overflow-y-auto hidden flex flex-col p-1">
+        <div class="bg-purple-950/40 border border-purple-800/60 p-3 rounded-xl mb-3 text-xs text-purple-200 flex items-center justify-between">
+          <span data-i18n="fusion_desc">Kuźnia Syntetyczna: Połącz 3 identyczne przedmioty tej samej rangi w 1 egzemplarz wyższego poziomu.</span>
+          <span class="text-amber-300 font-bold font-mono">3 ➔ 1</span>
+        </div>
+        <div id="vaultFusionList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEST REVEAL MODAL (CINEMATIC) -->
+  <div id="chestRevealModal" class="absolute inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl hidden" style="z-index: 100;">
+    <div class="max-w-md w-full bg-gradient-to-b from-[#14182e] via-[#0d1021] to-[#060812] border-2 border-sky-400/80 rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(56,189,248,0.5)] relative flex flex-col items-center">
+      <div id="chestRevealGraphic" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-6xl sm:text-7xl mb-4 transition">
+        📦
+      </div>
+      <h3 id="chestRevealTitle" class="font-cinzel text-xl sm:text-2xl font-black text-sky-200 tracking-wider mb-1">
+        CHEST UNSEALED!
+      </h3>
+      <p id="chestRevealSub" class="text-xs text-sky-300/80 mb-3">
+        Zdobyto rynsztunek oraz puzzle adeptów
+      </p>
+
+      <div id="chestRevealCard" class="w-full bg-black/70 border-2 rounded-2xl p-4 flex flex-col items-center mb-3 transition"></div>
+
+      <div id="chestRevealDetails" class="w-full flex flex-col gap-2 mb-4 transition-all duration-300">
+        <div id="chestRevealShards" class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/80 border border-fuchsia-500/60 text-fuchsia-300 font-mono font-bold text-xs shadow-md">
+          <span>🔮</span>
+          <span id="chestRevealShardsText">+25 Odłamków</span>
+        </div>
+        <div id="chestRevealPuzzles" class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl bg-teal-950/80 border border-teal-500/60 text-teal-300 font-mono font-bold text-xs shadow-md">
+          <span>🧩</span>
+          <span id="chestRevealPuzzlesText">+12 Puzzli rozlosowanych do kolekcji</span>
+        </div>
+      </div>
+
+      <div id="chestRevealButtons" class="w-full grid grid-cols-2 gap-3 transition-all duration-300">
+        <button id="btnClaimChestLoot" class="py-3 px-4 rounded-xl bg-gradient-to-r from-sky-700 to-indigo-700 hover:from-sky-600 hover:to-indigo-600 text-white font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md">
+          <span data-i18n="btn_claim_loot">ZABIERZ ŁUP</span>
+        </button>
+
+        <button id="btnOpenAgainChest" class="py-3 px-4 rounded-xl font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md border">
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL UP MODAL -->
+  <div id="levelUpModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
+    <div class="max-w-2xl w-full bg-gradient-to-b from-[#18102a] via-[#0e0a1b] to-[#080512] border-2 border-purple-500/80 rounded-3xl p-5 sm:p-7 shadow-[0_0_70px_rgba(168,85,247,0.5)] flex flex-col items-center">
+      <div class="text-center mb-4">
+        <span class="text-xs font-cinzel font-bold text-fuchsia-400 tracking-widest uppercase">SOUL ASCENSION</span>
+        <h2 class="font-cinzel text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-fuchsia-200 to-indigo-200 glow-purple">
+          CHOOSE AN EMPOWERMENT
+        </h2>
+        <p class="text-xs text-purple-300/80" data-i18n="levelup_sub">Wybierz jedno z 3 mistycznych wzmocnień na tę wyprawę</p>
+      </div>
+
+      <div id="levelUpCardsContainer" class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5"></div>
+
+      <button id="btnRerollLevelUp" class="py-2.5 px-6 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/60 text-purple-200 font-cinzel font-bold text-xs tracking-wider transition active:scale-95 flex items-center gap-2 shadow-lg">
+        <span>🎲</span>
+        <span data-i18n="btn_reroll">PRZETASUJ KARTY</span>
+        <span id="rerollCountBadge" class="px-2 py-0.5 rounded-full bg-purple-800 text-[10px] text-purple-100 font-mono">1</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY MODAL -->
+  <div id="gameOverModal" class="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden">
+    <div class="max-w-md w-full bg-gradient-to-b from-[#190f1f] via-[#100817] to-[#07030b] border-2 border-purple-600/70 rounded-3xl p-6 text-center shadow-[0_0_80px_rgba(147,51,234,0.4)] flex flex-col items-center">
+      <div id="goHeaderIcon" class="text-5xl sm:text-6xl mb-2">💀</div>
+      <h2 id="goHeaderTitle" class="font-cinzel text-2xl sm:text-3xl font-black text-red-400 glow-red mb-1">DEATH CLAIMED YOU</h2>
+      <p id="goHeaderSub" class="text-xs text-purple-300/80 mb-5">Twoja dusza roztrzaskała się wśród cmentarnych cieni</p>
+
+      <div class="w-full bg-black/60 border border-purple-900/60 rounded-2xl p-4 space-y-2 text-xs font-mono mb-6 text-left">
+        <div class="flex justify-between items-center text-gray-300">
+          <span class="flex items-center gap-1.5"><span>⏳</span> <span data-i18n="stat_time">Czas Przetrwania:</span></span>
+          <span id="goStatTime" class="font-bold text-white text-sm">03:45</span>
+        </div>
+        <div class="flex justify-between items-center text-gray-300">
+          <span class="flex items-center gap-1.5"><span>💀</span> <span data-i18n="stat_kills">Pokonani Wrogowie:</span></span>
+          <span id="goStatKills" class="font-bold text-white text-sm">312</span>
+        </div>
+        <div class="flex justify-between items-center text-amber-300">
+          <span class="flex items-center gap-1.5"><span>🪙</span> <span data-i18n="stat_gold">Zdobyte Złoto:</span></span>
+          <span id="goStatGold" class="font-bold text-sm">+140 🪙</span>
+        </div>
+        
+        <div class="border-t border-purple-900/50 pt-2 flex justify-between items-center text-fuchsia-300">
+          <span class="flex items-center gap-1.5"><span>🔮</span> <span data-i18n="stat_shards">Odłamki Bohatera:</span></span>
+          <span id="goStatShards" class="font-bold text-sm">+25 🔮</span>
+        </div>
+        <div class="flex justify-between items-center text-teal-300">
+          <span class="flex items-center gap-1.5"><span>🧩</span> <span data-i18n="stat_puzzles">Puzzle Bohatera:</span></span>
+          <span id="goStatPuzzles" class="font-bold text-sm">+1 🧩</span>
+        </div>
+
+        <div class="flex justify-between items-center text-purple-300 border-t border-purple-900/50 pt-2 font-cinzel">
+          <span data-i18n="stat_bank">Łączny Bank Złota:</span>
+          <span id="goStatBank" class="font-mono font-bold text-base text-amber-300">1740 🪙</span>
+        </div>
+      </div>
+
+      <div class="w-full flex flex-col gap-2.5">
+        <button id="btnRestartGame" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 text-white font-cinzel font-bold text-xs tracking-wider transition active:scale-95 shadow-md">
+          <span data-i18n="btn_play_again">ZAGRAJ PONOWNIE</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnGoShop" class="py-2.5 rounded-xl bg-amber-950/70 hover:bg-amber-900 border border-amber-600/50 text-amber-200 font-cinzel font-bold text-xs transition active:scale-95">
+            <span data-i18n="btn_forge">KUŹNIA DUSZ</span>
+          </button>
+          <button id="btnReturnMenu" class="py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 font-cinzel font-bold text-xs transition active:scale-95">
+            <span data-i18n="btn_menu">MENU GŁÓWNE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="absolute inset-0 z-[110] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden" style="z-index: 110;">
+    <div class="max-w-sm w-full bg-[#110e1c] border-2 border-purple-600/60 rounded-2xl p-5 shadow-2xl">
+      <h3 class="font-cinzel text-lg font-bold text-purple-200 border-b border-purple-900/60 pb-2 mb-4 flex items-center gap-2">
+        <span>⚙️</span>
+        <span data-i18n="settings_title">SETTINGS</span>
+      </h3>
+      <div class="space-y-4 text-xs">
+        <div class="flex items-center justify-between py-1 border-b border-purple-900/40 pb-2.5">
+          <span class="text-gray-300">Język / Language:</span>
+          <button id="btnSettingsLangToggle" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/80 hover:bg-purple-900 border border-purple-500/50 text-xs font-cinzel font-bold text-purple-200 transition active:scale-95">
+            <span id="settingsLangFlag">🇬🇧</span>
+            <span id="settingsLangCode">EN</span>
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-300 mb-1">
+            <span data-i18n="set_master_vol">Master Volume:</span>
+            <span id="masterVolVal" class="font-mono text-purple-300">80%</span>
+          </div>
+          <input id="sliderMasterVol" type="range" min="0" max="100" value="80" class="w-full accent-purple-500 cursor-pointer">
+        </div>
+        <div>
+          <div class="flex justify-between text-gray-300 mb-1">
+            <span data-i18n="set_sfx_vol">SFX Volume:</span>
+            <span id="sfxVolVal" class="font-mono text-purple-300">80%</span>
+          </div>
+          <input id="sliderSfxVol" type="range" min="0" max="100" value="80" class="w-full accent-purple-500 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-gray-300 pt-1">
+          <span data-i18n="set_screen_shake">Screen Shake</span>
+          <input id="checkScreenShake" type="checkbox" checked class="accent-purple-500 w-4 h-4 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-gray-300">
+          <span data-i18n="set_dmg_numbers">Floating DMG Numbers</span>
+          <input id="checkDmgNumbers" type="checkbox" checked class="accent-purple-500 w-4 h-4 cursor-pointer">
+        </div>
+      </div>
+      <button id="btnCloseSettings" class="mt-6 w-full py-2.5 rounded-xl bg-purple-900/80 hover:bg-purple-800 text-purple-100 font-cinzel font-bold text-xs tracking-wider border border-purple-600/50 transition active:scale-95" data-i18n="btn_close">
+        CLOSE
+      </button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-[120] px-4 py-2 rounded-xl bg-black/85 border border-purple-500/70 text-xs font-cinzel text-purple-200 pointer-events-none transition-all duration-300 opacity-0 shadow-lg" style="z-index: 120;"></div>
+
+  <!-- JAVASCRIPT GAME ENGINE -->
+  <script>
+    /* ==========================================================================
+       GAME STATE & GLOBAL CONSTANTS
+       ========================================================================== */
+    const STATE = {
+      MENU: 'MENU',
+      PLAYING: 'PLAYING',
+      LEVELUP: 'LEVELUP',
+      GAMEOVER: 'GAMEOVER',
+      SHOP: 'SHOP',
+      HERO_SELECT: 'HERO_SELECT'
+    };
+
+    let currentState = STATE.MENU;
+    let canvas = document.getElementById('gameCanvas');
+    let ctx = canvas.getContext('2d');
+    let viewportWidth = window.innerWidth;
+    let viewportHeight = window.innerHeight;
+
+    function resizeCanvas() {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      canvas.width = viewportWidth;
+      canvas.height = viewportHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    /* ==========================================================================
+       LOCALIZATION DICTIONARY (EN & PL)
+       ========================================================================== */
+    let currentLang = 'en';
+
+    const I18N = {
+      en: {
+        code: 'EN',
+        flag: '🇬🇧',
+        menu_subtitle: 'Dark Survival Roguelite',
+        menu_sub2: 'Level 1: Cursed Graveyard (05:00 / 500 Kills)',
+        menu_manage: 'MANAGE',
+        btn_enter_graveyard: 'ENTER LEVEL 1',
+        btn_heroes: 'HEROES',
+        btn_vault: 'VAULT',
+        btn_forge: 'SOUL FORGE',
+        hero_select_title: 'HERO ROSTER',
+        hero_select_sub: 'Six distinct acolytes. Choose your vessel for the expedition.',
+        btn_close: 'CLOSE',
+        btn_back: 'BACK',
+        btn_back_roster: 'BACK',
+        sanctum_sub: 'Sanctum of eternal mastery and evolution',
+        label_shards: 'SHARDS',
+        label_puzzles: 'PUZZLES',
+        armory_title: 'HERO ARMORY',
+        armory_active_slots: 'EQUIPPED GEAR',
+        filter_all: 'ALL',
+        filter_weapon: '⚔️ WEAPON',
+        filter_armor: '🛡️ ARMOR',
+        filter_relic: '💍 RELIC',
+        hero_stats_title: 'HERO STAT PROGRESSION',
+        shop_title: 'SOUL FORGE',
+        shop_sub: 'Transmute gathered souls into eternal power',
+        btn_reset_save: 'Reset Progress',
+        vault_title: 'TREASURE VAULT',
+        vault_sub: 'Open chests for gear items and hero puzzles (fuse 3➔1)',
+        tab_chests: 'CHESTS',
+        tab_fusion: 'FUSION (3➔1)',
+        fusion_desc: 'Synthetic Forge: Fuse 3 identical items of the same tier into 1 higher tier item.',
+        btn_claim_loot: 'CLAIM LOOT',
+        btn_open_again: 'OPEN AGAIN',
+        btn_no_gold: 'NEED GOLD',
+        btn_reroll: 'REROLL CARDS',
+        levelup_sub: 'Choose 1 mystical empowerment for this expedition',
+        stat_time: 'Survival Time:',
+        stat_kills: 'Enemies Vanquished:',
+        stat_gold: 'Gold Souls Plundered:',
+        stat_shards: 'Hero Shards:',
+        stat_puzzles: 'Hero Puzzles:',
+        stat_bank: 'Total Bank Balance:',
+        btn_play_again: 'PLAY AGAIN',
+        btn_menu: 'MAIN MENU',
+        settings_title: 'SETTINGS',
+        set_master_vol: 'Master Volume:',
+        set_sfx_vol: 'SFX Volume:',
+        set_screen_shake: 'Screen Shake',
+        set_dmg_numbers: 'Floating DMG Numbers',
+        toast_aim_auto: '🎯 Target Mode: AUTO-AIM',
+        toast_aim_manual: '🎯 Target Mode: CURSOR / MANUAL'
+      },
+      pl: {
+        code: 'PL',
+        flag: '🇵🇱',
+        menu_subtitle: 'Mroczny Survival Roguelite',
+        menu_sub2: 'Poziom 1: Przeklęty Cmentarz (05:00 / 500 Wrogów)',
+        menu_manage: 'ZARZĄDZAJ',
+        btn_enter_graveyard: 'ROZPOCZNIJ POZIOM 1',
+        btn_heroes: 'BOHATEROWIE',
+        btn_vault: 'SKRZYNIE',
+        btn_forge: 'KUŹNIA DUSZ',
+        hero_select_title: 'KOMNATA BOHATERÓW',
+        hero_select_sub: 'Sześciu mrocznych adeptów. Wybierz postać na wyprawę.',
+        btn_close: 'ZAMKNIJ',
+        btn_back: 'POWRÓT',
+        btn_back_roster: 'POWRÓT',
+        sanctum_sub: 'Komnata doskonalenia mocy i ewolucji esencji',
+        label_shards: 'ODŁAMKÓW',
+        label_puzzles: 'PUZZLI',
+        armory_title: 'ZBROJOWNIA BOHATERA',
+        armory_active_slots: 'AKTYWNE WYPOSAŻENIE',
+        filter_all: 'WSZYSTKO',
+        filter_weapon: '⚔️ BROŃ',
+        filter_armor: '🛡️ SZATA',
+        filter_relic: '💍 RELIKT',
+        hero_stats_title: 'ROZWÓJ STATYSTYK BOHATERA',
+        shop_title: 'KUŹNIA DUSZ',
+        shop_sub: 'Przekuwaj zdobyte dusze w wieczystą potęgę',
+        btn_reset_save: 'Zresetuj Zapis',
+        vault_title: 'KRYPTA SKARBÓW',
+        vault_sub: 'Otwieraj skrzynie z rynsztunkiem i puzzlami bohaterów (łącz 3➔1)',
+        tab_chests: 'SKRZYNIE',
+        tab_fusion: 'ŁĄCZENIE (3➔1)',
+        fusion_desc: 'Kuźnia Syntetyczna: Połącz 3 identyczne przedmioty tej samej rangi w 1 egzemplarz wyższego poziomu.',
+        btn_claim_loot: 'ZABIERZ ŁUP',
+        btn_open_again: 'OTWÓRZ ZNOWU',
+        btn_no_gold: 'BRAK ZŁOTA',
+        btn_reroll: 'PRZETASUJ KARTY',
+        levelup_sub: 'Wybierz jedno z 3 mistycznych wzmocnień na tę wyprawę',
+        stat_time: 'Czas Przetrwania:',
+        stat_kills: 'Pokonani Wrogowie:',
+        stat_gold: 'Zdobyte Złoto:',
+        stat_shards: 'Odłamki Bohatera:',
+        stat_puzzles: 'Puzzle Bohatera:',
+        stat_bank: 'Łączny Bank Złota:',
+        btn_play_again: 'ZAGRAJ PONOWNIE',
+        btn_menu: 'MENU GŁÓWNE',
+        settings_title: 'USTAWIENIA',
+        set_master_vol: 'Głośność Główna:',
+        set_sfx_vol: 'Efekty Dźwiękowe:',
+        set_screen_shake: 'Wstrząsy Ekranu',
+        set_dmg_numbers: 'Liczby Obrażeń',
+        toast_aim_auto: '🎯 Celowanie: AUTOMATYCZNE',
+        toast_aim_manual: '🎯 Celowanie: RĘCZNE / KURSOR'
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || key;
+    }
+
+    function setGlobalTopBarVisible(visible) {
+      const bar = document.getElementById('globalTopBar');
+      if (bar) {
+        if (visible) bar.classList.remove('hidden');
+        else bar.classList.add('hidden');
+      }
+    }
+
+    function applyLanguageUI() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.innerHTML = t(key);
+      });
+      document.getElementById('langCode').innerText = I18N[currentLang].code;
+      document.getElementById('langFlag').innerText = I18N[currentLang].flag;
+      const setLangCode = document.getElementById('settingsLangCode');
+      const setLangFlag = document.getElementById('settingsLangFlag');
+      if (setLangCode) setLangCode.innerText = I18N[currentLang].code;
+      if (setLangFlag) setLangFlag.innerText = I18N[currentLang].flag;
+      
+      updateEquippedHeroPreview();
+      if (currentState === STATE.SHOP) renderShopUI();
+      if (currentState === STATE.HERO_SELECT) renderHeroSelectUI();
+      if (!document.getElementById('heroSanctumModal').classList.contains('hidden')) {
+        renderHeroSanctumUI();
+      }
+      if (!document.getElementById('vaultModal').classList.contains('hidden')) {
+        renderChestsUI();
+      }
+    }
+
+    /* ==========================================================================
+       WEB AUDIO PROCEDURAL SYNTHESIZER
+       ========================================================================== */
+    class ProceduralSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.sfxGain = null;
+      }
+      init() {
+        if (this.ctx) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+          this.masterGain = this.ctx.createGain();
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+          this.updateVolumes();
+        } catch (e) {
+          console.warn('AudioContext not supported');
+        }
+      }
+      updateVolumes() {
+        if (!this.ctx) return;
+        const m = gameSettings.masterVol;
+        const s = gameSettings.sfxVol;
+        this.masterGain.gain.setValueAtTime(m, this.ctx.currentTime);
+        this.sfxGain.gain.setValueAtTime(s, this.ctx.currentTime);
+      }
+      playTone(freq, type = 'sine', duration = 0.15, vol = 0.3) {
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch(e) {}
+      }
+      playHit() { this.playTone(130, 'sawtooth', 0.1, 0.22); }
+      playKill() { this.playTone(320, 'square', 0.15, 0.2); }
+      playCoin() { this.playTone(880, 'triangle', 0.1, 0.2); }
+      playHeal() {
+        [440, 660, 880].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.2, 0.25), i * 70);
+        });
+      }
+      playBomb() { this.playTone(70, 'sawtooth', 0.6, 0.45); }
+      playFreeze() {
+        [900, 750, 600].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.25, 0.25), i * 60);
+        });
+      }
+      playVacuum() {
+        [300, 500, 750, 950].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'triangle', 0.18, 0.25), i * 50);
+        });
+      }
+      playRockSmash() { this.playTone(110, 'square', 0.14, 0.3); }
+      playLevelUp() {
+        [440, 554, 659, 880].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.25, 0.25), i * 80);
+        });
+      }
+      playChestShake() { this.playTone(90, 'triangle', 0.1, 0.3); }
+      playChestOpen() {
+        [300, 450, 600, 900].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sine', 0.3, 0.3), i * 90);
+        });
+      }
+      playEliteAlert() {
+        [220, 290, 370, 440].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, 'sawtooth', 0.2, 0.35), i * 80);
+        });
+      }
+    }
+    const sound = new ProceduralSoundEngine();
+
+    /* ==========================================================================
+       DATA STRUCTURES: HERO RANKS & BALANCED 5-TIER ECONOMY
+       ========================================================================== */
+    const HERO_RANKS = [
+      { id: 0, name: 'COMMON', namePl: 'ZWYKŁY', color: '#94a3b8', borderClass: 'border-tier-common', glowClass: 'glow-tier-common', pipsCap: 5, statMult: 1.0, baseUpgradeCost: 20, costStep: 6, evolveCost: 125, evolvePuzzles: 15 },
+      { id: 1, name: 'UNCOMMON', namePl: 'NIEZWYKŁY', color: '#22c55e', borderClass: 'border-tier-uncommon', glowClass: 'glow-tier-uncommon', pipsCap: 10, statMult: 1.15, baseUpgradeCost: 45, costStep: 8, evolveCost: 450, evolvePuzzles: 40 },
+      { id: 2, name: 'RARE', namePl: 'RZADKI', color: '#3b82f6', borderClass: 'border-tier-rare', glowClass: 'glow-tier-rare', pipsCap: 15, statMult: 1.30, baseUpgradeCost: 90, costStep: 10, evolveCost: 1025, evolvePuzzles: 90 },
+      { id: 3, name: 'EPIC', namePl: 'EPICKI', color: '#a855f7', borderClass: 'border-tier-epic', glowClass: 'glow-tier-epic', pipsCap: 20, statMult: 1.45, baseUpgradeCost: 130, costStep: 12, evolveCost: 1500, evolvePuzzles: 180 },
+      { id: 4, name: 'LEGENDARY', namePl: 'LEGENDARNY', color: '#f59e0b', borderClass: 'border-tier-legendary', glowClass: 'glow-tier-legendary', pipsCap: 30, statMult: 1.65, baseUpgradeCost: 140, costStep: 6, evolveCost: 0, evolvePuzzles: 0 }
+    ];
+
+    const HEROES = [
+      { id: 'cultist', name: 'Shadow Cultist', icon: '🧙', startSpell: 'soul_bolt', baseHp: 100, speed: 200, desc: 'Master of targeted soul bolts. Balanced dark vessel.' },
+      { id: 'pyro', name: 'Pyromancer Ignis', icon: '🔥', startSpell: 'hellfire', baseHp: 85, speed: 195, desc: 'Conjures devastating meteor strikes upon undead swarms.' },
+      { id: 'lich', name: 'Frost Lich', icon: '❄️', startSpell: 'glacial', baseHp: 90, speed: 190, desc: 'Fires piercing frost shards that slow enemy hordes.' },
+      { id: 'knight', name: 'Blood Knight', icon: '🩸', startSpell: 'blades', baseHp: 150, speed: 180, desc: 'Heavily armored bruiser wielding orbital scythes.' },
+      { id: 'druid', name: 'Storm Druid', icon: '⚡', startSpell: 'lightning', baseHp: 105, speed: 210, desc: 'Commands cascading chain lightning across cemetery rows.' },
+      { id: 'alchemist', name: 'Venom Alchemist', icon: '🧪', startSpell: 'plague', baseHp: 95, speed: 200, desc: 'Hurls corrosive plague flasks creating lingering acid clouds.' }
+    ];
+
+    /* ==========================================================================
+       EQUIPMENT & VAULT DEFINITIONS
+       ========================================================================== */
+    const BASE_ITEMS = [
+      { id: 'w_reaper', type: 'WEAPON', name: 'Reaper Blade', namePl: 'Ostrze Żniwiarza', icon: '🗡️', stat: 'dmg', val: [0.05, 0.12, 0.22, 0.35, 0.60] },
+      { id: 'w_staff', type: 'WEAPON', name: 'Spark Staff', namePl: 'Kostur Iskier', icon: '🪄', stat: 'atkSpeed', val: [0.04, 0.09, 0.16, 0.25, 0.40] },
+      { id: 'w_dagger', type: 'WEAPON', name: 'Assassin Dagger', namePl: 'Sztylet Skrytobójcy', icon: '🔪', stat: 'crit', val: [0.03, 0.07, 0.12, 0.18, 0.30] },
+      { id: 'w_tome', type: 'WEAPON', name: 'Void Tome', namePl: 'Księga Pustki', icon: '📖', stat: 'cd', val: [0.03, 0.07, 0.12, 0.18, 0.30] },
+      { id: 'w_wand', type: 'WEAPON', name: 'Flare Wand', namePl: 'Różdżka Rozbłysku', icon: '🔮', stat: 'area', val: [0.06, 0.14, 0.24, 0.36, 0.55] },
+      { id: 'w_lance', type: 'WEAPON', name: 'Pierce Lance', namePl: 'Lanca Przebicia', icon: '🔱', stat: 'dmg', val: [0.04, 0.10, 0.18, 0.28, 0.48] },
+      { id: 'w_axe', type: 'WEAPON', name: 'Blood Axe', namePl: 'Krwawy Topór', icon: '🪓', stat: 'dmg', val: [0.05, 0.11, 0.20, 0.32, 0.52] },
+      { id: 'w_touch', type: 'WEAPON', name: 'Twilight Touch', namePl: 'Dotyk Zmierzchu', icon: '🖤', stat: 'crit', val: [0.04, 0.08, 0.14, 0.22, 0.35] },
+
+      { id: 'a_shadow', type: 'ARMOR', name: 'Shadow Cloak', namePl: 'Płaszcz Cienia', icon: '🧥', stat: 'hp', val: [15, 35, 70, 120, 200] },
+      { id: 'a_stone', type: 'ARMOR', name: 'Stone Armor', namePl: 'Kamienna Zbroja', icon: '🛡️', stat: 'armor', val: [0.03, 0.07, 0.12, 0.18, 0.30] },
+      { id: 'a_monk', type: 'ARMOR', name: 'Monk Robe', namePl: 'Szata Mnicha', icon: '🥋', stat: 'regen', val: [0.3, 0.8, 1.5, 2.5, 4.0] },
+      { id: 'a_boots', type: 'ARMOR', name: 'Wind Boots', namePl: 'Buty Wiatru', icon: '👢', stat: 'speed', val: [0.04, 0.09, 0.15, 0.22, 0.35] },
+      { id: 'a_thorns', type: 'ARMOR', name: 'Thorn Mail', namePl: 'Pancerz Cierni', icon: '🦔', stat: 'armor', val: [0.04, 0.08, 0.14, 0.20, 0.32] },
+      { id: 'a_shroud', type: 'ARMOR', name: 'Death Shroud', namePl: 'Całun Śmierci', icon: '🕸️', stat: 'hp', val: [20, 45, 90, 150, 240] },
+      { id: 'a_phoenix', type: 'ARMOR', name: 'Phoenix Coat', namePl: 'Płaszcz Feniksa', icon: '🦺', stat: 'regen', val: [0.4, 0.9, 1.8, 3.0, 5.0] },
+      { id: 'a_bracers', type: 'ARMOR', name: 'Bone Bracers', namePl: 'Kościane Karwasze', icon: '🦴', stat: 'armor', val: [0.03, 0.06, 0.10, 0.16, 0.26] },
+
+      { id: 'r_greed', type: 'RELIC', name: 'Eye of Greed', namePl: 'Oko Chciwości', icon: '👁️', stat: 'gold', val: [0.08, 0.18, 0.32, 0.50, 0.90] },
+      { id: 'r_magnet', type: 'RELIC', name: 'Magnetic Charm', namePl: 'Magnetyczny Talizman', icon: '🧲', stat: 'magnet', val: [0.20, 0.45, 0.80, 1.25, 2.00] },
+      { id: 'r_fate', type: 'RELIC', name: 'Fate Hourglass', namePl: 'Klepsydra Losu', icon: '⏳', stat: 'cd', val: [0.03, 0.06, 0.10, 0.15, 0.25] },
+      { id: 'r_crystal', type: 'RELIC', name: 'Wisdom Crystal', namePl: 'Kryształ Mądrości', icon: '💎', stat: 'xp', val: [0.06, 0.14, 0.24, 0.36, 0.60] },
+      { id: 'r_frost', type: 'RELIC', name: 'Frost Stone', namePl: 'Kamień Zmrożenia', icon: '🧊', stat: 'area', val: [0.05, 0.12, 0.20, 0.30, 0.50] },
+      { id: 'r_heart', type: 'RELIC', name: 'Behemoth Heart', namePl: 'Serce Behemota', icon: '🫀', stat: 'hp', val: [25, 50, 100, 180, 300] },
+      { id: 'r_berserk', type: 'RELIC', name: 'Berserk Ring', namePl: 'Amulet Berserkera', icon: '💍', stat: 'dmg', val: [0.05, 0.12, 0.22, 0.35, 0.60] },
+      { id: 'r_abyss', type: 'RELIC', name: 'Ring of Abyss', namePl: 'Pierścień Otchłani', icon: '🪐', stat: 'crit', val: [0.04, 0.09, 0.16, 0.25, 0.40] }
+    ];
+
+    const CHESTS = [
+      { id: 'wooden', name: 'Cmentarna Szkatuła', nameEn: 'Graveyard Casket', cost: 400, icon: '🪵', shards: [10, 25], puzzles: [6, 12], odds: [75, 22, 3, 0, 0] },
+      { id: 'iron', name: 'Żelazna Skrzynia Rycerza', nameEn: 'Knight Iron Chest', cost: 900, icon: '⛓️', shards: [25, 50], puzzles: [16, 26], odds: [40, 45, 13, 2, 0] },
+      { id: 'gold', name: 'Złota Arka Nieumarłych', nameEn: 'Undead Golden Ark', cost: 1800, icon: '👑', shards: [50, 95], puzzles: [36, 54], odds: [0, 35, 50, 13, 2] },
+      { id: 'abyss', name: 'Skrzynia Otchłani Malakora', nameEn: 'Malakor Abyss Chest', cost: 3500, icon: '💀', shards: [100, 180], puzzles: [80, 120], odds: [0, 0, 65, 28, 7] }
+    ];
+
+    /* ==========================================================================
+       PERSISTENT SAVE DATA & SETTINGS
+       ========================================================================== */
+    let metaSave = {
+      gold: 1600,
+      activeHeroId: 'cultist',
+      heroes: {
+        cultist: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 150, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } },
+        pyro: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } },
+        lich: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } },
+        knight: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } },
+        druid: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } },
+        alchemist: { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } }
+      },
+      inventory: [],
+      forgeUpgrades: {},
+      highScoreTime: 0,
+      highScoreKills: 0
+    };
+
+    let gameSettings = {
+      masterVol: 0.8,
+      sfxVol: 0.8,
+      screenShake: true,
+      damageNumbers: true,
+      aimMode: 'auto'
+    };
+
+    function readSave() {
+      try {
+        const raw = localStorage.getItem('soul_weaver_save_v4');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          metaSave = Object.assign(metaSave, parsed);
+        }
+        if (metaSave.gold === undefined || metaSave.gold < 1600) {
+          metaSave.gold = 1600;
+        }
+        HEROES.forEach(h => {
+          if (!metaSave.heroes[h.id]) {
+            metaSave.heroes[h.id] = { rank: 0, pips: [0, 0, 0, 0, 0], shards: 40, puzzles: 0, equipped: { WEAPON: null, ARMOR: null, RELIC: null } };
+          }
+          if (metaSave.heroes[h.id].puzzles === undefined) metaSave.heroes[h.id].puzzles = 0;
+          if (metaSave.heroes[h.id].shards === undefined) metaSave.heroes[h.id].shards = 40;
+          if (!metaSave.heroes[h.id].equipped) metaSave.heroes[h.id].equipped = { WEAPON: null, ARMOR: null, RELIC: null };
+        });
+      } catch (e) {
+        console.warn('Could not read save');
+      }
+    }
+
+    function writeSave() {
+      try {
+        localStorage.setItem('soul_weaver_save_v4', JSON.stringify(metaSave));
+      } catch (e) {}
+    }
+
+    function updateMenuBankDisplay() {
+      const g = metaSave.gold;
+      document.getElementById('menuGoldDisplay').innerText = g;
+      const vEl = document.getElementById('vaultBankedGold');
+      if (vEl) vEl.innerText = g;
+      const sEl = document.getElementById('shopBankedGold');
+      if (sEl) sEl.innerText = g;
+    }
+
+    function updateEquippedHeroPreview() {
+      const hero = HEROES.find(h => h.id === metaSave.activeHeroId) || HEROES[0];
+      const hData = metaSave.heroes[hero.id];
+      const rankInfo = HERO_RANKS[hData.rank] || HERO_RANKS[0];
+      
+      document.getElementById('menuHeroName').innerText = hero.name.toUpperCase();
+      document.getElementById('menuHeroIcon').innerText = hero.icon;
+      const rankBadge = document.getElementById('menuHeroRank');
+      rankBadge.innerText = currentLang === 'pl' ? rankInfo.namePl : rankInfo.name;
+      rankBadge.style.color = rankInfo.color;
+      rankBadge.style.borderColor = rankInfo.color;
+
+      document.getElementById('menuHeroShards').innerText = `🔮 ${hData.shards}`;
+      document.getElementById('menuHeroPuzzles').innerText = `🧩 ${hData.puzzles}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    /* ==========================================================================
+       HERO SANCTUM & INTEGRATED ARMORY
+       ========================================================================== */
+    let currentSanctumHeroId = 'cultist';
+    let currentArmoryFilter = 'ALL';
+
+    function openHeroSanctum(heroId) {
+      currentSanctumHeroId = heroId;
+      setGlobalTopBarVisible(false);
+      document.getElementById('heroSelectModal').classList.add('hidden');
+      document.getElementById('heroSanctumModal').classList.remove('hidden');
+      renderHeroSanctumUI();
+    }
+
+    function renderHeroSanctumUI() {
+      const hero = HEROES.find(h => h.id === currentSanctumHeroId);
+      const hData = metaSave.heroes[hero.id];
+      const rankInfo = HERO_RANKS[hData.rank];
+
+      document.getElementById('sanctumHeroName').innerText = `${hero.icon} ${hero.name.toUpperCase()}`;
+      const badge = document.getElementById('sanctumRankBadge');
+      badge.innerText = currentLang === 'pl' ? rankInfo.namePl : rankInfo.name;
+      badge.style.color = rankInfo.color;
+      badge.style.borderColor = rankInfo.color;
+
+      document.getElementById('sanctumGoldDisplay').innerText = metaSave.gold;
+      document.getElementById('sanctumShardsDisplay').innerText = hData.shards;
+      document.getElementById('sanctumPuzzlesDisplay').innerText = hData.puzzles;
+      document.getElementById('sanctumPipsCapLabel').innerText = `(${currentLang === 'pl' ? 'MAKS.' : 'MAX'} ${rankInfo.pipsCap} ${currentLang === 'pl' ? 'KRESEK' : 'PIPS'})`;
+
+      const statNames = [
+        { key: 'hp', name: currentLang === 'pl' ? 'Maksymalne Zdrowie' : 'Max Health', icon: '❤️' },
+        { key: 'speed', name: currentLang === 'pl' ? 'Prędkość Ruchu' : 'Movement Speed', icon: '👢' },
+        { key: 'damage', name: currentLang === 'pl' ? 'Moc Magiczna' : 'Arcane Might', icon: '⚔️' },
+        { key: 'cooldown', name: currentLang === 'pl' ? 'Szybkość Zaklęć' : 'Spell Alacrity', icon: '⏳' },
+        { key: 'area', name: currentLang === 'pl' ? 'Pole Rażenia' : 'Effect Area', icon: '💥' }
+      ];
+
+      const listContainer = document.getElementById('sanctumStatsList');
+      listContainer.innerHTML = '';
+
+      let allMaxed = true;
+      hData.pips.forEach((pip, idx) => {
+        const isMax = pip >= rankInfo.pipsCap;
+        if (!isMax) allMaxed = false;
+        const cost = rankInfo.baseUpgradeCost + (pip * rankInfo.costStep);
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-2.5 rounded-xl bg-purple-950/40 border border-purple-800/40 text-xs';
+        
+        let pipsHtml = '';
+        for (let i = 0; i < rankInfo.pipsCap; i++) {
+          const filled = i < pip;
+          pipsHtml += `<div class="h-2 flex-1 rounded-sm mx-0.5 ${filled ? 'bg-gradient-to-t from-fuchsia-600 to-purple-400 shadow-sm' : 'bg-gray-800 border border-gray-700/50'}"></div>`;
+        }
+
+        row.innerHTML = `
+          <div class="flex-1 mr-3">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-cinzel font-bold text-gray-200 flex items-center gap-1.5">
+                <span>${statNames[idx].icon}</span>
+                <span>${statNames[idx].name}</span>
+              </span>
+              <span class="font-mono text-purple-300 font-bold">${pip} / ${rankInfo.pipsCap}</span>
+            </div>
+            <div class="flex w-full">${pipsHtml}</div>
+          </div>
+          <button class="btn-pip-upgrade px-3 py-1.5 rounded-xl font-mono font-bold text-xs flex items-center gap-1 transition active:scale-95 ${isMax ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (hData.shards >= cost ? 'bg-gradient-to-r from-fuchsia-700 to-purple-600 text-white shadow-md' : 'bg-gray-800/80 text-gray-400')}" ${isMax ? 'disabled' : ''}>
+            <span>${isMax ? 'MAX' : `${cost} 🔮`}</span>
+          </button>
+        `;
+
+        const btn = row.querySelector('.btn-pip-upgrade');
+        if (!isMax && hData.shards >= cost) {
+          btn.addEventListener('click', () => {
+            sound.init();
+            hData.shards -= cost;
+            hData.pips[idx]++;
+            writeSave();
+            sound.playTone(550, 'triangle', 0.15, 0.25);
+            renderHeroSanctumUI();
+            updateEquippedHeroPreview();
+          });
+        }
+
+        listContainer.appendChild(row);
+      });
+
+      const evolveBanner = document.getElementById('sanctumEvolveBanner');
+      if (hData.rank >= HERO_RANKS.length - 1) {
+        evolveBanner.className = 'p-3.5 rounded-xl border border-amber-500/60 bg-amber-950/40 text-center text-xs font-cinzel font-bold text-amber-300';
+        evolveBanner.innerText = currentLang === 'pl' ? '👑 MAKSYMALNA RANGA LEGENDARNA OSIĄGNIĘTA!' : '👑 MAXIMUM LEGENDARY RANK ATTAINED!';
+      } else {
+        const nextRank = HERO_RANKS[hData.rank + 1];
+        const shardsMet = hData.shards >= rankInfo.evolveCost;
+        const puzzlesMet = hData.puzzles >= rankInfo.evolvePuzzles;
+        const canEvolve = allMaxed && shardsMet && puzzlesMet;
+
+        evolveBanner.className = `p-3.5 rounded-xl border flex flex-col gap-2 ${canEvolve ? 'border-fuchsia-500 bg-fuchsia-950/40 shadow-[0_0_25px_rgba(217,70,239,0.35)]' : 'border-purple-900/60 bg-purple-950/20'}`;
+        
+        evolveBanner.innerHTML = `
+          <div class="flex justify-between items-center text-xs font-cinzel">
+            <span class="text-gray-300">${currentLang === 'pl' ? 'Następna Ranga:' : 'Next Rank:'} <b style="color: ${nextRank.color}">${currentLang === 'pl' ? nextRank.namePl : nextRank.name}</b></span>
+            <div class="flex items-center gap-3 font-mono font-bold">
+              <span class="${shardsMet ? 'text-fuchsia-300' : 'text-red-400'}">🔮 ${hData.shards}/${rankInfo.evolveCost}</span>
+              <span class="${puzzlesMet ? 'text-teal-300' : 'text-red-400'}">🧩 ${hData.puzzles}/${rankInfo.evolvePuzzles}</span>
+            </div>
+          </div>
+          <button id="btnEvolveRank" class="w-full py-2.5 rounded-xl font-cinzel font-extrabold text-xs tracking-wider transition active:scale-95 ${canEvolve ? 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white shadow-lg' : 'bg-gray-800 text-gray-500 cursor-not-allowed'}" ${canEvolve ? '' : 'disabled'}>
+            ⚡ ${currentLang === 'pl' ? 'PRZEPROWADŹ EWOLUCJĘ' : 'ASCEND HERO RANK'}
+          </button>
+        `;
+
+        if (canEvolve) {
+          document.getElementById('btnEvolveRank').addEventListener('click', () => {
+            sound.init();
+            hData.shards -= rankInfo.evolveCost;
+            hData.puzzles -= rankInfo.evolvePuzzles;
+            hData.rank++;
+            hData.pips = [0, 0, 0, 0, 0];
+            writeSave();
+            sound.playLevelUp();
+            showToast(currentLang === 'pl' ? `🎉 AWANS DO RANGI ${nextRank.namePl}!` : `🎉 ASCENDED TO ${nextRank.name}!`);
+            renderHeroSanctumUI();
+            updateEquippedHeroPreview();
+          });
+        }
+      }
+
+      renderSanctumArmory();
+    }
+
+    function renderSanctumArmory() {
+      const hero = HEROES.find(h => h.id === currentSanctumHeroId);
+      const hData = metaSave.heroes[hero.id];
+      const itemList = document.getElementById('armoryItemList');
+      itemList.innerHTML = '';
+
+      const items = metaSave.inventory.filter(it => currentArmoryFilter === 'ALL' || it.type === currentArmoryFilter);
+      document.getElementById('armoryItemCount').innerText = `${items.length} ${currentLang === 'pl' ? 'przedmiotów' : 'items'}`;
+
+      if (items.length === 0) {
+        itemList.innerHTML = `<div class="h-32 flex flex-col items-center justify-center text-center text-xs text-purple-400/60 p-4 border border-dashed border-purple-900/60 rounded-xl">
+          <span>📦</span>
+          <span>${currentLang === 'pl' ? 'Brak przedmiotów w tej kategorii. Otwórz skrzynie w Krypcie Skarbów!' : 'No items in this category. Open chests in the Treasure Vault!'}</span>
+        </div>`;
+      } else {
+        items.forEach(item => {
+          const rankInfo = HERO_RANKS[item.tier];
+          const isEquippedHere = hData.equipped[item.type] === item.uid;
+          
+          const card = document.createElement('div');
+          card.className = `flex items-center justify-between p-2 rounded-xl bg-purple-950/30 border ${isEquippedHere ? 'border-fuchsia-500 bg-fuchsia-950/30' : 'border-purple-900/50'} text-xs`;
+
+          const name = currentLang === 'pl' ? item.namePl : item.name;
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl p-1 rounded-lg bg-black/60 border" style="border-color: ${rankInfo.color}">${item.icon}</span>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-cinzel font-bold text-gray-200">${name}</span>
+                  <span class="text-[9px] font-mono px-1.5 py-0.2 rounded font-bold" style="color: ${rankInfo.color}; background-color: ${rankInfo.color}22">${currentLang === 'pl' ? rankInfo.namePl : rankInfo.name}</span>
+                </div>
+                <span class="text-[10px] text-purple-300/80 font-mono">${getItemStatText(item)}</span>
+              </div>
+            </div>
+            <button class="btn-armory-equip px-3 py-1 rounded-lg text-[11px] font-cinzel font-bold transition active:scale-95 ${isEquippedHere ? 'bg-fuchsia-900/80 text-fuchsia-200 border border-fuchsia-500/50' : 'bg-purple-900/70 hover:bg-purple-800 text-purple-100 border border-purple-600/40'}">
+              ${isEquippedHere ? (currentLang === 'pl' ? 'WYPOSAŻONY' : 'EQUIPPED') : (currentLang === 'pl' ? 'ZAŁÓŻ' : 'EQUIP')}
+            </button>
+          `;
+
+          card.querySelector('.btn-armory-equip').addEventListener('click', () => {
+            sound.init();
+            if (isEquippedHere) {
+              hData.equipped[item.type] = null;
+            } else {
+              hData.equipped[item.type] = item.uid;
+            }
+            writeSave();
+            renderHeroSanctumUI();
+          });
+
+          itemList.appendChild(card);
+        });
+      }
+
+      const slotsContainer = document.getElementById('armoryActiveSlots');
+      slotsContainer.innerHTML = '';
+      const slotDefs = [
+        { type: 'WEAPON', label: currentLang === 'pl' ? '⚔️ BROŃ' : '⚔️ WEAPON' },
+        { type: 'ARMOR', label: currentLang === 'pl' ? '🛡️ SZATA' : '🛡️ ARMOR' },
+        { type: 'RELIC', label: currentLang === 'pl' ? '💍 RELIKT' : '💍 RELIC' }
+      ];
+
+      slotDefs.forEach(slot => {
+        const equippedUid = hData.equipped[slot.type];
+        const eqItem = metaSave.inventory.find(it => it.uid === equippedUid);
+
+        const slotCard = document.createElement('div');
+        slotCard.className = 'flex flex-col items-center justify-between p-2 rounded-xl bg-black/60 border border-purple-900/60 text-center relative min-h-[90px]';
+
+        if (eqItem) {
+          const rankInfo = HERO_RANKS[eqItem.tier];
+          slotCard.style.borderColor = rankInfo.color;
+          slotCard.innerHTML = `
+            <div class="text-[10px] font-cinzel font-bold text-gray-400 mb-1">${slot.label}</div>
+            <div class="text-2xl">${eqItem.icon}</div>
+            <div class="text-[10px] font-cinzel font-bold text-gray-200 truncate w-full">${currentLang === 'pl' ? eqItem.namePl : eqItem.name}</div>
+            <button class="btn-slot-unequip text-[9px] text-red-400 hover:text-red-300 font-bold mt-1">✕ ${currentLang === 'pl' ? 'Zdejmij' : 'Remove'}</button>
+          `;
+          slotCard.querySelector('.btn-slot-unequip').addEventListener('click', () => {
+            sound.init();
+            hData.equipped[slot.type] = null;
+            writeSave();
+            renderHeroSanctumUI();
+          });
+        } else {
+          slotCard.innerHTML = `
+            <div class="text-[10px] font-cinzel font-bold text-gray-400 mb-1">${slot.label}</div>
+            <div class="text-2xl opacity-40">🕳️</div>
+            <div class="text-[9px] text-gray-500 font-mono">${currentLang === 'pl' ? 'Puste' : 'Empty'}</div>
+          `;
+        }
+
+        slotsContainer.appendChild(slotCard);
+      });
+    }
+
+    function getItemStatText(item) {
+      const v = item.val[item.tier];
+      switch (item.stat) {
+        case 'dmg': return `+${Math.round(v * 100)}% DMG`;
+        case 'atkSpeed': return `+${Math.round(v * 100)}% Atk Speed`;
+        case 'crit': return `+${Math.round(v * 100)}% Crit Chance`;
+        case 'cd': return `-${Math.round(v * 100)}% Cooldown`;
+        case 'area': return `+${Math.round(v * 100)}% Area`;
+        case 'hp': return `+${v} Max HP`;
+        case 'armor': return `+${Math.round(v * 100)}% Armor`;
+        case 'regen': return `+${v} HP/s Regen`;
+        case 'speed': return `+${Math.round(v * 100)}% Speed`;
+        case 'gold': return `+${Math.round(v * 100)}% Gold`;
+        case 'magnet': return `+${Math.round(v * 100)}% Magnet`;
+        case 'xp': return `+${Math.round(v * 100)}% XP`;
+        default: return '+Power';
+      }
+    }
+
+    ['btnArmoryFilterAll', 'btnArmoryFilterWeapon', 'btnArmoryFilterArmor', 'btnArmoryFilterRelic'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        sound.init();
+        currentArmoryFilter = e.currentTarget.getAttribute('data-armory-filter');
+        ['btnArmoryFilterAll', 'btnArmoryFilterWeapon', 'btnArmoryFilterArmor', 'btnArmoryFilterRelic'].forEach(b => {
+          const btn = document.getElementById(b);
+          if (btn.getAttribute('data-armory-filter') === currentArmoryFilter) {
+            btn.className = 'py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-900 text-white transition active:scale-95 shadow';
+          } else {
+            btn.className = 'py-1.5 text-[11px] font-cinzel font-bold rounded-lg bg-purple-950/60 text-purple-300 hover:text-white transition active:scale-95';
+          }
+        });
+        renderSanctumArmory();
+      });
+    });
+
+    /* ==========================================================================
+       TREASURE VAULT: 4 CHESTS & GACHA PUZZLES
+       ========================================================================== */
+    let lastOpenedChest = null;
+
+    function openVaultModal(tab = 'chests') {
+      sound.init();
+      currentState = STATE.SHOP;
+      setGlobalTopBarVisible(false);
+      document.getElementById('vaultModal').classList.remove('hidden');
+      switchVaultTab(tab);
+    }
+
+    function switchVaultTab(tab) {
+      const btnChests = document.getElementById('btnTabChests');
+      const btnFusion = document.getElementById('btnTabFusion');
+      const tabChests = document.getElementById('vaultChestsTab');
+      const tabFusion = document.getElementById('vaultFusionTab');
+
+      if (tab === 'chests') {
+        btnChests.className = 'px-3.5 py-1 rounded-lg bg-sky-900/80 text-sky-100 transition active:scale-95 shadow';
+        btnFusion.className = 'px-3.5 py-1 rounded-lg text-gray-400 hover:text-sky-200 transition active:scale-95';
+        tabChests.classList.remove('hidden');
+        tabFusion.classList.add('hidden');
+        renderChestsUI();
+      } else {
+        btnFusion.className = 'px-3.5 py-1 rounded-lg bg-sky-900/80 text-sky-100 transition active:scale-95 shadow';
+        btnChests.className = 'px-3.5 py-1 rounded-lg text-gray-400 hover:text-sky-200 transition active:scale-95';
+        tabChests.classList.add('hidden');
+        tabFusion.classList.remove('hidden');
+        renderFusionUI();
+      }
+      updateMenuBankDisplay();
+    }
+
+    document.getElementById('btnTabChests').addEventListener('click', () => switchVaultTab('chests'));
+    document.getElementById('btnTabFusion').addEventListener('click', () => switchVaultTab('fusion'));
+
+    function renderChestsUI() {
+      const grid = document.getElementById('vaultChestsTab');
+      grid.innerHTML = '';
+
+      CHESTS.forEach(chest => {
+        const canAfford = metaSave.gold >= chest.cost;
+        const card = document.createElement('div');
+        card.className = 'flex flex-col justify-between p-4 rounded-2xl bg-[#0d1224]/90 border border-sky-800/60 shadow-lg relative overflow-hidden';
+
+        const name = currentLang === 'pl' ? chest.name : chest.nameEn;
+        card.innerHTML = `
+          <div>
+            <div class="text-4xl text-center mb-2">${chest.icon}</div>
+            <h4 class="font-cinzel text-sm font-extrabold text-sky-200 text-center mb-1">${name}</h4>
+            <div class="text-center font-mono font-bold text-amber-300 text-sm mb-3">🪙 ${chest.cost}</div>
+
+            <div class="space-y-1 bg-black/50 p-2.5 rounded-xl border border-sky-950 text-[10px] font-mono text-gray-300 mb-3">
+              <div class="text-fuchsia-300 font-bold">🔮 ${currentLang === 'pl' ? 'Odłamki:' : 'Shards:'} ${chest.shards[0]}–${chest.shards[1]}</div>
+              <div class="text-teal-300 font-bold">🧩 ${currentLang === 'pl' ? 'Puzzle:' : 'Puzzles:'} ${chest.puzzles[0]}–${chest.puzzles[1]} (Gacha)</div>
+              <div class="text-gray-400 font-sans mt-1">${currentLang === 'pl' ? 'Szanse:' : 'Odds:'}</div>
+              <div class="grid grid-cols-2 gap-1 text-[9px]">
+                <span class="text-gray-400">Common: ${chest.odds[0]}%</span>
+                <span class="text-green-400">Uncommon: ${chest.odds[1]}%</span>
+                <span class="text-blue-400">Rare: ${chest.odds[2]}%</span>
+                <span class="text-purple-400">Epic: ${chest.odds[3]}%</span>
+                <span class="text-amber-400 col-span-2">Legendary: ${chest.odds[4]}%</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-open-chest w-full py-2.5 rounded-xl font-cinzel font-bold text-xs tracking-wider transition active:scale-95 ${canAfford ? 'bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-md' : 'bg-gray-800 text-gray-500 cursor-not-allowed'}" ${canAfford ? '' : 'disabled'}>
+            ${canAfford ? (currentLang === 'pl' ? 'OTWÓRZ SKRZYNIĘ' : 'OPEN CHEST') : (currentLang === 'pl' ? 'BRAK ZŁOTA' : 'NEED GOLD')}
+          </button>
+        `;
+
+        if (canAfford) {
+          card.querySelector('.btn-open-chest').addEventListener('click', () => {
+            openChest(chest);
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderFusionUI() {
+      const container = document.getElementById('vaultFusionList');
+      container.innerHTML = '';
+
+      const counts = {};
+      metaSave.inventory.forEach(it => {
+        const key = `${it.id}_tier${it.tier}`;
+        if (!counts[key]) counts[key] = { item: it, count: 0 };
+        counts[key].count++;
+      });
+
+      const fusables = Object.values(counts).filter(c => c.count >= 3 && c.item.tier < 4);
+
+      if (fusables.length === 0) {
+        container.innerHTML = `
+          <div class="h-48 flex flex-col items-center justify-center text-center text-xs text-purple-400/60 p-6 border border-dashed border-purple-900/60 rounded-2xl">
+            <span class="text-3xl mb-2">⛓️</span>
+            <span>${currentLang === 'pl' ? 'Brak przedmiotów do połączenia. Aby połączyć przedmiot, musisz posiadać co najmniej 3 identyczne egzemplarze tej samej rangi.' : 'No items ready for fusion. You must own at least 3 identical copies of the same tier to forge a higher tier.'}</span>
+          </div>
+        `;
+        return;
+      }
+
+      fusables.forEach(f => {
+        const item = f.item;
+        const curRank = HERO_RANKS[item.tier];
+        const nextRank = HERO_RANKS[item.tier + 1];
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-3 rounded-2xl bg-[#0c0e1e]/90 border border-sky-800/50 shadow-md text-xs';
+
+        const name = currentLang === 'pl' ? item.namePl : item.name;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-3xl p-1.5 rounded-xl bg-black/60 border" style="border-color: ${curRank.color}">${item.icon}</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-cinzel font-bold text-gray-200 text-sm">${name}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded font-bold" style="color: ${curRank.color}; background-color: ${curRank.color}22">${currentLang === 'pl' ? curRank.namePl : curRank.name}</span>
+                <span class="text-gray-400 font-bold">➔</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded font-bold" style="color: ${nextRank.color}; background-color: ${nextRank.color}22">${currentLang === 'pl' ? nextRank.namePl : nextRank.name}</span>
+              </div>
+              <div class="font-mono text-sky-300 font-bold mt-0.5">
+                ${f.count} / 3 ${currentLang === 'pl' ? 'SZTUKI' : 'COPIES'}
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-fuse-action px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-black font-cinzel font-black text-xs tracking-wider transition active:scale-95 shadow-[0_0_15px_rgba(245,158,11,0.5)]">
+            ⚡ ${currentLang === 'pl' ? 'POŁĄCZ (3➔1)' : 'FUSE (3➔1)'}
+          </button>
+        `;
+
+        row.querySelector('.btn-fuse-action').addEventListener('click', () => {
+          sound.init();
+          let removed = 0;
+          for (let i = metaSave.inventory.length - 1; i >= 0; i--) {
+            if (metaSave.inventory[i].id === item.id && metaSave.inventory[i].tier === item.tier) {
+              metaSave.inventory.splice(i, 1);
+              removed++;
+              if (removed === 3) break;
+            }
+          }
+          const newItem = Object.assign({}, item, {
+            tier: item.tier + 1,
+            uid: 'it_' + Math.random().toString(36).substr(2, 9)
+          });
+          metaSave.inventory.push(newItem);
+          writeSave();
+          sound.playLevelUp();
+          showToast(currentLang === 'pl' ? `✨ STWORZONO: ${name} (${nextRank.namePl})!` : `✨ FORGED: ${name} (${nextRank.name})!`);
+          renderFusionUI();
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function openChest(chest) {
+      if (metaSave.gold < chest.cost) return;
+      sound.init();
+      lastOpenedChest = chest;
+      metaSave.gold -= chest.cost;
+
+      const roll = Math.random() * 100;
+      let cumulative = 0;
+      let wonTier = 0;
+      for (let i = 0; i < chest.odds.length; i++) {
+        cumulative += chest.odds[i];
+        if (roll <= cumulative) {
+          wonTier = i;
+          break;
+        }
+      }
+
+      const baseItem = BASE_ITEMS[Math.floor(Math.random() * BASE_ITEMS.length)];
+      const wonItem = Object.assign({}, baseItem, {
+        tier: wonTier,
+        uid: 'it_' + Math.random().toString(36).substr(2, 9)
+      });
+      metaSave.inventory.push(wonItem);
+
+      const wonShards = Math.floor(chest.shards[0] + Math.random() * (chest.shards[1] - chest.shards[0] + 1));
+      metaSave.heroes[metaSave.activeHeroId].shards += wonShards;
+
+      const wonPuzzlesCount = Math.floor(chest.puzzles[0] + Math.random() * (chest.puzzles[1] - chest.puzzles[0] + 1));
+      for (let i = 0; i < wonPuzzlesCount; i++) {
+        const randHero = HEROES[Math.floor(Math.random() * HEROES.length)].id;
+        metaSave.heroes[randHero].puzzles = (metaSave.heroes[randHero].puzzles || 0) + 1;
+      }
+
+      writeSave();
+      playChestOpeningCinematic(chest, wonItem, wonShards, wonPuzzlesCount);
+    }
+
+    function playChestOpeningCinematic(chest, item, shards, puzzlesCount) {
+      const modal = document.getElementById('chestRevealModal');
+      const graphic = document.getElementById('chestRevealGraphic');
+      const title = document.getElementById('chestRevealTitle');
+      const sub = document.getElementById('chestRevealSub');
+      const card = document.getElementById('chestRevealCard');
+      const details = document.getElementById('chestRevealDetails');
+      const buttons = document.getElementById('chestRevealButtons');
+      const rankInfo = HERO_RANKS[item.tier];
+
+      modal.classList.remove('hidden');
+      graphic.className = 'w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-6xl sm:text-7xl mb-4 animate-chest-shake';
+      graphic.innerText = chest.icon;
+      title.innerText = currentLang === 'pl' ? 'OTWIERANIE SKRZYNI...' : 'UNSEALING CHEST...';
+      sub.innerText = currentLang === 'pl' ? 'Magiczna pieczęć pęka pod naporem mocy' : 'The arcane lock cracks under mystical pressure';
+
+      // Ukrycie karty i przycisków na czas drżenia skrzyni
+      card.classList.add('hidden');
+      if (details) details.classList.add('hidden');
+      if (buttons) buttons.classList.add('hidden');
+
+      sound.playChestShake();
+
+      setTimeout(() => {
+        sound.playChestOpen();
+        graphic.className = 'w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center text-6xl sm:text-7xl mb-4 animate-loot-rise';
+        graphic.innerText = item.icon;
+
+        title.innerText = currentLang === 'pl' ? 'SKARB ODKRYTY!' : 'TREASURE UNSEALED!';
+        sub.innerText = currentLang === 'pl' ? 'Zdobyto rynsztunek oraz puzzle adeptów' : 'Acquired equipment and hero puzzle fragments';
+
+        card.classList.remove('hidden');
+        if (details) details.classList.remove('hidden');
+        if (buttons) buttons.classList.remove('hidden');
+
+        const name = currentLang === 'pl' ? item.namePl : item.name;
+        card.className = `w-full bg-black/80 border-2 rounded-2xl p-4 flex flex-col items-center mb-3 transition animate-loot-rise ${rankInfo.glowClass}`;
+        card.style.borderColor = rankInfo.color;
+        card.innerHTML = `
+          <div class="text-4xl mb-1">${item.icon}</div>
+          <h4 class="font-cinzel text-base font-black text-gray-100">${name}</h4>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase mb-2" style="color: ${rankInfo.color}; background-color: ${rankInfo.color}22">
+            ${currentLang === 'pl' ? rankInfo.namePl : rankInfo.name}
+          </span>
+          <p class="font-mono text-xs text-sky-300 font-bold">${getItemStatText(item)}</p>
+        `;
+
+        document.getElementById('chestRevealShardsText').innerText = `+${shards} ${currentLang === 'pl' ? 'Odłamków dla aktywnego adepta' : 'Shards for current hero'}`;
+        document.getElementById('chestRevealPuzzlesText').innerText = `+${puzzlesCount} ${currentLang === 'pl' ? 'Puzzli rozlosowanych do kolekcji' : 'Puzzles distributed to collection'}`;
+
+        const btnAgain = document.getElementById('btnOpenAgainChest');
+        const canAffordAgain = metaSave.gold >= chest.cost;
+        btnAgain.disabled = !canAffordAgain;
+        if (canAffordAgain) {
+          btnAgain.className = 'py-3 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-black font-cinzel font-black text-xs tracking-wider transition active:scale-95 shadow-md border-amber-400';
+          btnAgain.innerHTML = `📦 ${currentLang === 'pl' ? 'OTWÓRZ ZNOWU' : 'OPEN AGAIN'} (${chest.cost} 🪙)`;
+          btnAgain.onclick = () => {
+            modal.classList.add('hidden');
+            openChest(chest);
+          };
+        } else {
+          btnAgain.className = 'py-3 px-4 rounded-xl bg-gray-800 text-gray-500 border-gray-700 font-cinzel font-bold text-xs cursor-not-allowed';
+          btnAgain.innerHTML = `📦 ${currentLang === 'pl' ? 'BRAK ZŁOTA' : 'NEED GOLD'} (${chest.cost} 🪙)`;
+          btnAgain.onclick = null;
+        }
+
+        updateMenuBankDisplay();
+        updateEquippedHeroPreview();
+      }, 700);
+    }
+
+    document.getElementById('btnClaimChestLoot').addEventListener('click', () => {
+      document.getElementById('chestRevealModal').classList.add('hidden');
+      if (!document.getElementById('vaultModal').classList.contains('hidden')) {
+        renderChestsUI();
+      }
+    });
+
+    /* ==========================================================================
+       HERO SELECT ROSTER
+       ========================================================================== */
+    function renderHeroSelectUI() {
+      const container = document.getElementById('heroListContainer');
+      container.innerHTML = '';
+
+      HEROES.forEach(hero => {
+        const hData = metaSave.heroes[hero.id];
+        const rankInfo = HERO_RANKS[hData.rank];
+        const isSelected = metaSave.activeHeroId === hero.id;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl bg-[#0e0a1b]/90 border-2 flex flex-col justify-between transition shadow-md ${isSelected ? 'border-fuchsia-500 shadow-[0_0_20px_rgba(217,70,239,0.35)]' : 'border-purple-900/60'}`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-3xl">${hero.icon}</span>
+                <div>
+                  <h3 class="font-cinzel text-sm sm:text-base font-bold text-gray-100">${hero.name}</h3>
+                  <span class="text-[9px] font-mono px-2 py-0.5 rounded font-bold uppercase" style="color: ${rankInfo.color}; background-color: ${rankInfo.color}22">
+                    ${currentLang === 'pl' ? rankInfo.namePl : rankInfo.name}
+                  </span>
+                </div>
+              </div>
+              <div class="flex flex-col items-end text-xs font-mono font-bold">
+                <span class="text-fuchsia-300">🔮 ${hData.shards}</span>
+                <span class="text-teal-300">🧩 ${hData.puzzles}</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-purple-300/80 mb-3">${hero.desc}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-purple-900/50">
+            <button class="btn-select-hero py-2 rounded-xl font-cinzel font-bold text-xs transition active:scale-95 ${isSelected ? 'bg-fuchsia-900 text-fuchsia-200 border border-fuchsia-400' : 'bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-700/60'}">
+              ${isSelected ? (currentLang === 'pl' ? 'WYBRANY' : 'SELECTED') : (currentLang === 'pl' ? 'WYBIERZ' : 'SELECT')}
+            </button>
+            <button class="btn-open-sanctum py-2 rounded-xl font-cinzel font-bold text-xs bg-purple-900/60 hover:bg-purple-800 text-white border border-purple-600/50 transition active:scale-95 flex items-center justify-center gap-1">
+              <span>⚡</span>
+              <span>${currentLang === 'pl' ? 'KOMNATA' : 'SANCTUM'}</span>
+            </button>
+          </div>
+        `;
+
+        card.querySelector('.btn-select-hero').addEventListener('click', () => {
+          sound.init();
+          metaSave.activeHeroId = hero.id;
+          writeSave();
+          renderHeroSelectUI();
+          updateEquippedHeroPreview();
+        });
+
+        card.querySelector('.btn-open-sanctum').addEventListener('click', () => {
+          openHeroSanctum(hero.id);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       SOUL FORGE UPGRADES MATRIX
+       ========================================================================== */
+    const SHOP_UPGRADES = [
+      { id: 'u_vitality', name: 'Blood Vitality', namePl: 'Witalność Krwi', icon: '🩸', max: 5, base: 100, mult: 1.6, val: 0.15, fmt: (v) => `+${Math.round(v * 100)}% Max HP` },
+      { id: 'u_plating', name: 'Bone Plating', namePl: 'Pancerz Kości', icon: '🛡️', max: 5, base: 120, mult: 1.6, val: 0.06, fmt: (v) => `-${Math.round(v * 100)}% Damage Taken` },
+      { id: 'u_regen', name: 'Spirit Mending', namePl: 'Regeneracja Życia', icon: '🩹', max: 5, base: 150, mult: 1.7, val: 0.5, fmt: (v) => `+${v.toFixed(1)} HP/s` },
+      { id: 'u_resurrect', name: 'Soul Resurrection', namePl: 'Zmartwychwstanie', icon: '✨', max: 1, base: 400, mult: 1, val: 1, fmt: () => `+1 Revive with 50% HP` },
+      { id: 'u_speed', name: 'Spectral Stride', namePl: 'Widmowy Krok', icon: '👢', max: 5, base: 110, mult: 1.6, val: 0.06, fmt: (v) => `+${Math.round(v * 100)}% Speed` },
+      { id: 'u_magnet', name: 'Soul Attunement', namePl: 'Magnes Dusz', icon: '🧲', max: 5, base: 90, mult: 1.5, val: 0.25, fmt: (v) => `+${Math.round(v * 100)}% Magnet Range` },
+      { id: 'u_greed', name: 'Reaper\'s Greed', namePl: 'Chciwość Żniwiarza', icon: '💰', max: 5, base: 130, mult: 1.6, val: 0.20, fmt: (v) => `+${Math.round(v * 100)}% Gold Drops` },
+      { id: 'u_might', name: 'Arcane Might', namePl: 'Moc Magiczna', icon: '⚔️', max: 5, base: 150, mult: 1.7, val: 0.05, fmt: (v) => `+${Math.round(v * 100)}% All Damage` },
+      { id: 'u_haste', name: 'Chronomancy', namePl: 'Chronomancja', icon: '⏳', max: 5, base: 160, mult: 1.7, val: 0.04, fmt: (v) => `-${Math.round(v * 100)}% Cooldowns` },
+      { id: 'u_crit', name: 'Fate\'s Edge', namePl: 'Krytyczne Uderzenie', icon: '🎯', max: 5, base: 180, mult: 1.8, val: 0.04, fmt: (v) => `+${Math.round(v * 100)}% Crit Chance` },
+      { id: 'u_reach', name: 'Cataclysmic Reach', namePl: 'Pole Rażenia', icon: '💥', max: 5, base: 140, mult: 1.6, val: 0.08, fmt: (v) => `+${Math.round(v * 100)}% Effect Area` },
+      { id: 'u_reroll', name: 'Destiny\'s Roll', namePl: 'Przetasowanie Kart', icon: '🎲', max: 3, base: 250, mult: 2.0, val: 1, fmt: (v) => `+${v} Free Rerolls` }
+    ];
+
+    function renderShopUI() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = '';
+      document.getElementById('shopBankedGold').innerText = metaSave.gold;
+
+      SHOP_UPGRADES.forEach(upg => {
+        const curLvl = metaSave.forgeUpgrades[upg.id] || 0;
+        const isMax = curLvl >= upg.max;
+        const cost = Math.round(upg.base * Math.pow(upg.mult, curLvl));
+        const canAfford = metaSave.gold >= cost && !isMax;
+
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between p-3 rounded-2xl bg-[#0c0914]/90 border border-amber-900/50 shadow-md text-xs';
+
+        let pips = '';
+        for (let i = 0; i < upg.max; i++) {
+          pips += `<div class="h-1.5 flex-1 rounded-sm mx-0.5 ${i < curLvl ? 'bg-amber-400' : 'bg-gray-800'}"></div>`;
+        }
+
+        const name = currentLang === 'pl' ? upg.namePl : upg.name;
+        card.innerHTML = `
+          <div class="flex-1 mr-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-cinzel font-bold text-gray-200 flex items-center gap-1.5">
+                <span>${upg.icon}</span>
+                <span>${name}</span>
+              </span>
+              <span class="font-mono text-amber-300 font-bold">${curLvl} / ${upg.max}</span>
+            </div>
+            <div class="text-[10px] text-amber-200/70 font-mono mb-1.5">${upg.fmt(upg.val * (curLvl || 1))}</div>
+            <div class="flex w-full">${pips}</div>
+          </div>
+          <button class="btn-buy-forge px-3 py-2 rounded-xl font-mono font-bold text-xs transition active:scale-95 ${isMax ? 'bg-gray-800 text-gray-500 cursor-not-allowed' : (canAfford ? 'bg-gradient-to-r from-amber-600 to-yellow-500 text-black shadow-md' : 'bg-gray-800/80 text-gray-400')}" ${isMax || !canAfford ? 'disabled' : ''}>
+            ${isMax ? 'MAX' : `${cost} 🪙`}
+          </button>
+        `;
+
+        if (canAfford) {
+          card.querySelector('.btn-buy-forge').addEventListener('click', () => {
+            sound.init();
+            metaSave.gold -= cost;
+            metaSave.forgeUpgrades[upg.id] = curLvl + 1;
+            writeSave();
+            sound.playCoin();
+            renderShopUI();
+            updateMenuBankDisplay();
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       ACTIVE IN-GAME SPELLS & PASSIVES
+       ========================================================================== */
+    const SPELL_DEFS = {
+      soul_bolt: { name: 'Soul Bolt', namePl: 'Pocisk Duszy', icon: '🔮', type: 'active' },
+      blades: { name: 'Spectral Blades', namePl: 'Widmowe Ostrza', icon: '⚔️', type: 'active' },
+      lightning: { name: 'Chain Lightning', namePl: 'Piorun Łańcuchowy', icon: '⚡', type: 'active' },
+      hellfire: { name: 'Hellfire Meteors', namePl: 'Piekielne Meteory', icon: '🔥', type: 'active' },
+      plague: { name: 'Plague Flask', namePl: 'Fiolka Plagi', icon: '🧪', type: 'active' },
+      glacial: { name: 'Glacial Shards', namePl: 'Lodowe Odłamki', icon: '❄️', type: 'active' },
+      
+      might: { name: 'Might', namePl: 'Czysta Siła', icon: '💪', type: 'passive', desc: '+15% All Damage' },
+      agility: { name: 'Swiftness', namePl: 'Zwinność', icon: '👢', type: 'passive', desc: '+10% Movement Speed' },
+      reach: { name: 'Reach', namePl: 'Pole Rażenia', icon: '💥', type: 'passive', desc: '+15% Effect Area' },
+      alacrity: { name: 'Alacrity', namePl: 'Szybkość Zaklęć', icon: '⏳', type: 'passive', desc: '-10% Cooldowns' },
+      vitality: { name: 'Vitality', namePl: 'Witalność', icon: '❤️', type: 'passive', desc: '+20% Max HP & Heals' }
+    };
+
+    /* ==========================================================================
+       IN-GAME ENTITIES & REFINED LEVEL 1 GAMEPLAY
+       ========================================================================== */
+    const AUTO_ENGAGE_RANGE = 380;
+
+    let player = {
+      x: 0, y: 0, vx: 0, vy: 0,
+      facing: 1, animTime: 0,
+      hp: 100, maxHp: 100,
+      speed: 200,
+      level: 1, xp: 0, nextXp: 15,
+      kills: 0, goldRun: 0,
+      survivalTimer: 0,
+      spells: {},
+      passives: {},
+      rerollsLeft: 1,
+      revivesLeft: 0,
+      invulnTimer: 1.0
+    };
+
+    let enemies = [];
+    let enemyProjectiles = [];
+    let projectiles = [];
+    let particles = [];
+    let drops = [];
+    let tombstones = [];
+    let floatingTexts = [];
+    let keys = {};
+    let mousePos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    let boss = null;
+    let freezeTimer = 0;
+    let bladeAngle = 0;
+    let screenShakeTime = 0;
+    let vacuumActiveTimer = 0;
+    let vacuumOrigin = { x: 0, y: 0 };
+    let eliteTimer = 0;
+
+    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('mousemove', e => {
+      mousePos.x = e.clientX;
+      mousePos.y = e.clientY;
+    });
+
+    let touchControl = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+    window.addEventListener('touchstart', e => {
+      if (currentState !== STATE.PLAYING) return;
+      const t = e.touches[0];
+      touchControl.active = true;
+      touchControl.startX = t.clientX;
+      touchControl.startY = t.clientY;
+      touchControl.curX = t.clientX;
+      touchControl.curY = t.clientY;
+      mousePos.x = t.clientX;
+      mousePos.y = t.clientY;
+    });
+    window.addEventListener('touchmove', e => {
+      if (!touchControl.active) return;
+      const t = e.touches[0];
+      touchControl.curX = t.clientX;
+      touchControl.curY = t.clientY;
+      mousePos.x = t.clientX;
+      mousePos.y = t.clientY;
+    });
+    window.addEventListener('touchend', () => { touchControl.active = false; });
+
+    function initTombstones() {
+      tombstones = [];
+      for (let i = 0; i < 35; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 140 + Math.random() * 850;
+        tombstones.push({
+          x: player.x + Math.cos(ang) * dist,
+          y: player.y + Math.sin(ang) * dist,
+          hp: 35, maxHp: 35,
+          radius: 20
+        });
+      }
+    }
+
+    function resetGame() {
+      const hero = HEROES.find(h => h.id === metaSave.activeHeroId) || HEROES[0];
+      const hData = metaSave.heroes[hero.id];
+      const rankInfo = HERO_RANKS[hData.rank];
+
+      let hpMult = 1.0 + (metaSave.forgeUpgrades['u_vitality'] || 0) * 0.15;
+      let spdMult = 1.0 + (metaSave.forgeUpgrades['u_speed'] || 0) * 0.06;
+      let revives = metaSave.forgeUpgrades['u_resurrect'] || 0;
+      let rerolls = 1 + (metaSave.forgeUpgrades['u_reroll'] || 0);
+
+      const pipsHp = 1.0 + (hData.pips[0] * 0.04);
+      const pipsSpd = 1.0 + (hData.pips[1] * 0.02);
+
+      const finalMaxHp = Math.round(hero.baseHp * rankInfo.statMult * hpMult * pipsHp);
+      const finalSpeed = Math.round(hero.speed * rankInfo.statMult * spdMult * pipsSpd);
+
+      player = {
+        x: 0, y: 0, vx: 0, vy: 0,
+        facing: 1, animTime: 0,
+        hp: finalMaxHp, maxHp: finalMaxHp,
+        speed: finalSpeed,
+        level: 1, xp: 0, nextXp: 15,
+        kills: 0, goldRun: 0,
+        survivalTimer: 0,
+        spells: { [hero.startSpell]: 1 },
+        passives: {},
+        rerollsLeft: rerolls,
+        revivesLeft: revives,
+        invulnTimer: 1.0
+      };
+
+      enemies = [];
+      enemyProjectiles = [];
+      projectiles = [];
+      particles = [];
+      drops = [];
+      floatingTexts = [];
+      boss = null;
+      freezeTimer = 0;
+      bladeAngle = 0;
+      screenShakeTime = 0;
+      vacuumActiveTimer = 0;
+      eliteTimer = 0;
+
+      initTombstones();
+
+      const initialPackSize = 16;
+      for (let i = 0; i < initialPackSize; i++) {
+        const ang = (i / initialPackSize) * Math.PI * 2;
+        const dist = 320 + Math.random() * 180;
+        const type = i % 2 === 0 ? 'ghoul' : 'skeleton';
+        enemies.push({
+          x: player.x + Math.cos(ang) * dist,
+          y: player.y + Math.sin(ang) * dist,
+          type: type,
+          hp: 36, maxHp: 36, dmg: 12, speed: 82, radius: 18, xp: 4,
+          isElite: false, hitFlash: 0, animTime: Math.random() * 10
+        });
+      }
+
+      updateHUD();
+      renderSpellsDock();
+    }
+
+    function checkLevelUp() {
+      while (player.xp >= player.nextXp) {
+        player.xp -= player.nextXp;
+        player.level++;
+        player.nextXp = Math.round(player.nextXp * 1.35);
+        triggerLevelUp();
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById('hudLevel').innerText = player.level;
+      const xpPct = Math.min(100, Math.floor((player.xp / player.nextXp) * 100));
+      document.getElementById('hudXpFill').style.width = `${xpPct}%`;
+      document.getElementById('hudXpText').innerText = `${player.xp} / ${player.nextXp}`;
+
+      const mins = Math.floor(player.survivalTimer / 60);
+      const secs = Math.floor(player.survivalTimer % 60);
+      document.getElementById('hudTimer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+      const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+      document.getElementById('hudHpFill').style.width = `${hpPct}%`;
+      document.getElementById('hudHpText').innerText = `${Math.ceil(player.hp)}/${player.maxHp}`;
+
+      document.getElementById('hudGold').innerText = player.goldRun;
+
+      const killsLabel = document.getElementById('hudKills');
+      const killsIcon = document.getElementById('hudKillsIcon');
+      if (boss) {
+        killsIcon.innerText = '👑';
+        killsLabel.innerText = 'BOSS 0 / 1';
+        killsLabel.className = 'font-mono font-bold text-amber-300 text-xs sm:text-sm animate-pulse';
+      } else {
+        killsIcon.innerText = '💀';
+        killsLabel.innerText = `${player.kills} / 500`;
+        killsLabel.className = 'font-mono font-bold text-purple-200 text-xs sm:text-sm';
+      }
+    }
+
+    function renderSpellsDock() {
+      const dock = document.getElementById('hudSpellsDock');
+      dock.innerHTML = '';
+      Object.keys(player.spells).forEach(spKey => {
+        const sp = SPELL_DEFS[spKey];
+        const lvl = player.spells[spKey];
+        const el = document.createElement('div');
+        el.className = 'w-9 h-9 rounded-xl bg-purple-950/80 border border-purple-500/60 flex flex-col items-center justify-center relative text-sm shadow-md';
+        el.innerHTML = `<span>${sp.icon}</span><span class="absolute -bottom-1 -right-1 text-[9px] font-mono font-bold bg-fuchsia-900 px-1 rounded-full text-white">${lvl}</span>`;
+        dock.appendChild(el);
+      });
+      Object.keys(player.passives).forEach(passKey => {
+        const pass = SPELL_DEFS[passKey];
+        const lvl = player.passives[passKey];
+        const el = document.createElement('div');
+        el.className = 'w-9 h-9 rounded-xl bg-indigo-950/80 border border-indigo-500/60 flex flex-col items-center justify-center relative text-sm shadow-md';
+        el.innerHTML = `<span>${pass.icon}</span><span class="absolute -bottom-1 -right-1 text-[9px] font-mono font-bold bg-indigo-800 px-1 rounded-full text-white">${lvl}</span>`;
+        dock.appendChild(el);
+      });
+    }
+
+    /* ==========================================================================
+       LEVEL UP MODAL
+       ========================================================================== */
+    function triggerLevelUp() {
+      currentState = STATE.LEVELUP;
+      sound.playLevelUp();
+      document.getElementById('levelUpModal').classList.remove('hidden');
+      document.getElementById('rerollCountBadge').innerText = player.rerollsLeft;
+      renderLevelUpCards();
+    }
+
+    function renderLevelUpCards() {
+      const container = document.getElementById('levelUpCardsContainer');
+      container.innerHTML = '';
+
+      const pool = Object.keys(SPELL_DEFS);
+      const shuffled = pool.sort(() => 0.5 - Math.random());
+      const chosen = shuffled.slice(0, 3);
+
+      chosen.forEach(key => {
+        const def = SPELL_DEFS[key];
+        const isCurrent = (def.type === 'active' ? player.spells[key] : player.passives[key]) || 0;
+        const nextLvl = isCurrent + 1;
+
+        const card = document.createElement('div');
+        card.className = 'flex flex-col justify-between p-4 rounded-2xl bg-gradient-to-b from-[#1c1333] to-[#0c0817] border-2 border-purple-600/70 hover:border-fuchsia-400 cursor-pointer transition shadow-lg active:scale-95';
+
+        const name = currentLang === 'pl' ? def.namePl : def.name;
+        card.innerHTML = `
+          <div>
+            <div class="text-4xl text-center mb-2">${def.icon}</div>
+            <h3 class="font-cinzel text-sm sm:text-base font-black text-gray-100 text-center mb-1">${name}</h3>
+            <span class="block text-center text-[10px] font-mono font-bold text-fuchsia-300 uppercase mb-2">
+              ${isCurrent === 0 ? (currentLang === 'pl' ? 'NOWE ZAKLĘCIE' : 'NEW SPELL') : `${currentLang === 'pl' ? 'POZIOM' : 'LEVEL'} ${nextLvl}`}
+            </span>
+            <p class="text-[11px] text-purple-300/80 text-center">${def.desc || (currentLang === 'pl' ? '+20% Mocy i skuteczności' : '+20% Power & efficiency')}</p>
+          </div>
+          <button class="w-full mt-3 py-2 rounded-xl bg-purple-900/80 hover:bg-purple-800 text-purple-100 font-cinzel font-bold text-xs">
+            ${currentLang === 'pl' ? 'WYBIERZ' : 'SELECT'}
+          </button>
+        `;
+
+        card.addEventListener('click', () => {
+          sound.init();
+          if (def.type === 'active') {
+            player.spells[key] = nextLvl;
+          } else {
+            player.passives[key] = nextLvl;
+            if (key === 'vitality') {
+              const hpBonus = Math.round(player.maxHp * 0.2);
+              player.maxHp += hpBonus;
+              player.hp += hpBonus;
+              showToast(`+${hpBonus} MAX HP!`);
+            }
+          }
+          document.getElementById('levelUpModal').classList.add('hidden');
+          currentState = STATE.PLAYING;
+          renderSpellsDock();
+          updateHUD();
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById('btnRerollLevelUp').addEventListener('click', () => {
+      if (player.rerollsLeft <= 0) return;
+      sound.init();
+      player.rerollsLeft--;
+      document.getElementById('rerollCountBadge').innerText = player.rerollsLeft;
+      renderLevelUpCards();
+    });
+
+    /* ==========================================================================
+       TARGETING LOGIC: DYNAMIC RANGE-BOUND AUTO-AIM & TOMBSTONE FALLBACK
+       ========================================================================== */
+    function getSpellAimTarget() {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      if (gameSettings.aimMode === 'manual') {
+        const worldX = player.x + (mousePos.x - cx);
+        const worldY = player.y + (mousePos.y - cy);
+        const angle = Math.atan2(mousePos.y - cy, mousePos.x - cx);
+        return { x: worldX, y: worldY, angle: angle, isManual: true, hasTarget: true };
+      }
+
+      let bestTarget = null;
+      let minEnemyDist = AUTO_ENGAGE_RANGE;
+      enemies.forEach(en => {
+        const d = Math.hypot(en.x - player.x, en.y - player.y);
+        if (d < minEnemyDist) {
+          minEnemyDist = d;
+          bestTarget = en;
+        }
+      });
+
+      if (bestTarget) {
+        const angle = Math.atan2(bestTarget.y - player.y, bestTarget.x - player.x);
+        return { x: bestTarget.x, y: bestTarget.y, angle: angle, isManual: false, hasTarget: true };
+      }
+
+      let bestTomb = null;
+      let minTombDist = AUTO_ENGAGE_RANGE;
+      tombstones.forEach(tb => {
+        const d = Math.hypot(tb.x - player.x, tb.y - player.y);
+        if (d < minTombDist) {
+          minTombDist = d;
+          bestTomb = tb;
+        }
+      });
+
+      if (bestTomb) {
+        const angle = Math.atan2(bestTomb.y - player.y, bestTomb.x - player.x);
+        return { x: bestTomb.x, y: bestTomb.y, angle: angle, isManual: false, hasTarget: true };
+      }
+
+      return { x: player.x, y: player.y, angle: player.facing === 1 ? 0 : Math.PI, isManual: false, hasTarget: false };
+    }
+
+    /* ==========================================================================
+       MAIN LOOP ANIMATION & UPDATE LOGIC
+       ========================================================================== */
+    let lastTime = performance.now();
+    let spawnTimer = 0;
+    let spellTimers = { soul_bolt: 0, blades: 0, lightning: 0, hellfire: 0, plague: 0, glacial: 0 };
+
+    function gameLoop(now) {
+      requestAnimationFrame(gameLoop);
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (currentState === STATE.PLAYING) {
+        updateGame(dt);
+      }
+      renderGame();
+    }
+
+    function triggerMalakorAwakening(reason) {
+      if (boss) return;
+      boss = {
+        x: player.x, y: player.y - 380,
+        hp: 4600, maxHp: 4600,
+        speed: 88, phase: 1, radius: 46,
+        attackTimer: 0, dashTimer: 0, isDashing: false, dashVx: 0, dashVy: 0,
+        animTime: 0, summonsDone: false
+      };
+      document.getElementById('hudBossBar').classList.remove('hidden');
+      sound.playBomb();
+      screenShakeTime = 0.6;
+
+      if (reason === '500_kills') {
+        showToast(currentLang === 'pl' ? '👑 500 WROGÓW POKONANYCH! MALAKOR SCHODZI DO WALKI!' : '👑 500 FOES SLAIN! MALAKOR DESCENDS TO BATTLE!');
+      } else {
+        showToast(currentLang === 'pl' ? '⏳ 05:00 MINĘŁO! MALAKOR DOŁĄCZA DO HORDY!' : '⏳ 05:00 ELAPSED! MALAKOR JOINS THE HORDE!');
+      }
+    }
+
+    function updateGame(dt) {
+      player.survivalTimer += dt;
+      player.animTime += dt * 7;
+      bladeAngle += dt * 3.5;
+      if (freezeTimer > 0) freezeTimer -= dt;
+      if (screenShakeTime > 0) screenShakeTime -= dt;
+      if (vacuumActiveTimer > 0) vacuumActiveTimer -= dt;
+
+      if (!boss) {
+        if (player.kills >= 500) {
+          triggerMalakorAwakening('500_kills');
+        } else if (player.survivalTimer >= 300) {
+          triggerMalakorAwakening('timeout');
+        }
+      }
+
+      let dx = 0;
+      let dy = 0;
+      if (keys['w'] || keys['arrowup']) dy -= 1;
+      if (keys['s'] || keys['arrowdown']) dy += 1;
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+
+      if (touchControl.active) {
+        const tdx = touchControl.curX - touchControl.startX;
+        const tdy = touchControl.curY - touchControl.startY;
+        const dist = Math.hypot(tdx, tdy);
+        if (dist > 15) {
+          dx = tdx / dist;
+          dy = tdy / dist;
+        }
+      }
+
+      const len = Math.hypot(dx, dy);
+      if (len > 0) {
+        player.vx = (dx / len) * player.speed;
+        player.vy = (dy / len) * player.speed;
+      } else {
+        player.vx = 0;
+        player.vy = 0;
+      }
+
+      if (gameSettings.aimMode === 'manual') {
+        player.facing = (mousePos.x >= canvas.width / 2) ? 1 : -1;
+      } else if (dx !== 0) {
+        player.facing = dx > 0 ? 1 : -1;
+      }
+
+      player.x += player.vx * dt;
+      player.y += player.vy * dt;
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+      while (tombstones.length < 32) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 450 + Math.random() * 550;
+        tombstones.push({
+          x: player.x + Math.cos(ang) * dist,
+          y: player.y + Math.sin(ang) * dist,
+          hp: 35, maxHp: 35, radius: 20
+        });
+      }
+
+      spawnTimer += dt;
+      const targetMaxMobs = Math.min(54, Math.floor(32 + (player.survivalTimer / 300) * 22));
+      const spawnInterval = Math.max(0.45, 0.95 - (player.survivalTimer / 300) * 0.45);
+
+      if (spawnTimer >= spawnInterval && freezeTimer <= 0 && enemies.length < targetMaxMobs) {
+        spawnTimer = 0;
+        const clusterSize = Math.random() < 0.5 ? 2 : 1;
+        for (let c = 0; c < clusterSize; c++) {
+          spawnMixedEnemyOffscreen();
+        }
+      }
+
+      if (player.survivalTimer >= 90) {
+        eliteTimer += dt;
+        const eliteInterval = 38;
+        const currentElites = enemies.filter(e => e.isElite).length;
+        if (eliteTimer >= eliteInterval && currentElites < 2) {
+          eliteTimer = 0;
+          spawnEliteMiniBossOffscreen();
+        }
+      }
+
+      if (freezeTimer <= 0) {
+        for (let i = 0; i < enemies.length; i++) {
+          const en = enemies[i];
+          en.animTime = (en.animTime || 0) + dt * 4;
+          if (en.hitFlash > 0) en.hitFlash -= dt;
+
+          const edx = player.x - en.x;
+          const edy = player.y - en.y;
+          const edist = Math.hypot(edx, edy);
+
+          if (en.type === 'archer') {
+            en.shootCooldown = (en.shootCooldown || 2.2) - dt;
+            const preferredDist = 240;
+
+            if (edist < 160) {
+              en.x -= (edx / edist) * en.speed * 0.9 * dt;
+              en.y -= (edy / edist) * en.speed * 0.9 * dt;
+            } else if (edist > preferredDist + 60) {
+              en.x += (edx / edist) * en.speed * dt;
+              en.y += (edy / edist) * en.speed * dt;
+            }
+
+            if (en.shootCooldown <= 0 && edist < 420) {
+              en.shootCooldown = 2.2 + Math.random() * 0.6;
+              const arrowAngle = Math.atan2(edy, edx);
+              enemyProjectiles.push({
+                x: en.x, y: en.y,
+                vx: Math.cos(arrowAngle) * 270,
+                vy: Math.sin(arrowAngle) * 270,
+                angle: arrowAngle,
+                dmg: 12, radius: 5, life: 2.3,
+                type: 'bone_arrow'
+              });
+              sound.playTone(420, 'sawtooth', 0.1, 0.18);
+            }
+          } else {
+            if (edist > 0) {
+              en.x += (edx / edist) * en.speed * dt;
+              en.y += (edy / edist) * en.speed * dt;
+            }
+          }
+
+          for (let j = i + 1; j < enemies.length; j++) {
+            const en2 = enemies[j];
+            const sepDx = en.x - en2.x;
+            const sepDy = en.y - en2.y;
+            const sepDist = Math.hypot(sepDx, sepDy);
+            const minDist = en.radius + en2.radius;
+            if (sepDist > 0 && sepDist < minDist) {
+              const push = (minDist - sepDist) * 0.25;
+              en.x += (sepDx / sepDist) * push;
+              en.y += (sepDy / sepDist) * push;
+              en2.x -= (sepDx / sepDist) * push;
+              en2.y -= (sepDy / sepDist) * push;
+            }
+          }
+
+          if (edist < en.radius + 15 && player.invulnTimer <= 0) {
+            player.hp -= en.dmg;
+            player.invulnTimer = 0.45;
+            screenShakeTime = 0.2;
+            sound.playHit();
+            if (player.hp <= 0) {
+              if (player.revivesLeft > 0) {
+                player.revivesLeft--;
+                player.hp = Math.round(player.maxHp * 0.5);
+                player.invulnTimer = 2.0;
+                showToast('✨ SOUL RESURRECTION!');
+              } else {
+                handleGameOver(false);
+              }
+            }
+          }
+        }
+
+        if (boss) {
+          boss.animTime += dt * 3;
+          boss.attackTimer = (boss.attackTimer || 0) + dt;
+          boss.dashTimer = (boss.dashTimer || 0) + dt;
+
+          const bdx = player.x - boss.x;
+          const bdy = player.y - boss.y;
+          const bdist = Math.hypot(bdx, bdy);
+
+          if (boss.hp < boss.maxHp * 0.5 && boss.phase === 1) {
+            boss.phase = 2;
+            boss.speed = 110;
+            document.getElementById('bossPhaseText').innerText = 'Phase 2 (Enraged)';
+            document.getElementById('bossPhaseText').className = 'text-[10px] text-red-400 font-black uppercase animate-pulse';
+            screenShakeTime = 0.5;
+            sound.playBomb();
+            showToast(currentLang === 'pl' ? '👿 MALAKOR W ROZPACZY: SKRZYDŁA OTCHŁANI PŁONĄ!' : '👿 MALAKOR ENRAGES: NETHERFIRE WINGS AWAKEN!');
+          }
+
+          if (boss.hp < boss.maxHp * 0.66 && !boss.summonsDone) {
+            boss.summonsDone = true;
+            for (let k = 0; k < 6; k++) {
+              const kAng = (k / 6) * Math.PI * 2;
+              enemies.push({
+                x: boss.x + Math.cos(kAng) * 70,
+                y: boss.y + Math.sin(kAng) * 70,
+                type: k % 2 === 0 ? 'skeleton' : 'archer',
+                hp: 55, maxHp: 55, dmg: 14, speed: 95, radius: 18, xp: 6,
+                isElite: false, hitFlash: 0, animTime: 0
+              });
+            }
+          }
+
+          const attackInterval = boss.phase === 2 ? 2.8 : 3.8;
+          if (boss.attackTimer >= attackInterval) {
+            boss.attackTimer = 0;
+            const boltCount = boss.phase === 2 ? 10 : 7;
+            for (let b = 0; b < boltCount; b++) {
+              const baseAng = Math.atan2(bdy, bdx);
+              const spread = (b - (boltCount - 1) / 2) * (boss.phase === 2 ? 0.35 : 0.25);
+              const totalAng = baseAng + spread;
+              enemyProjectiles.push({
+                x: boss.x, y: boss.y,
+                vx: Math.cos(totalAng) * 230,
+                vy: Math.sin(totalAng) * 230,
+                angle: totalAng,
+                dmg: 18, radius: 8, life: 3.2,
+                type: 'void_bolt'
+              });
+            }
+            sound.playTone(320, 'sawtooth', 0.25, 0.3);
+          }
+
+          if (boss.isDashing) {
+            boss.x += boss.dashVx * dt;
+            boss.y += boss.dashVy * dt;
+            if (boss.dashDuration > 0) {
+              boss.dashDuration -= dt;
+            } else {
+              boss.isDashing = false;
+            }
+          } else {
+            if (bdist > 0) {
+              boss.x += (bdx / bdist) * boss.speed * dt;
+              boss.y += (bdy / bdist) * boss.speed * dt;
+            }
+            if (boss.dashTimer >= 7.0 && bdist < 400) {
+              boss.dashTimer = 0;
+              boss.isDashing = true;
+              boss.dashDuration = 0.9;
+              const dashAng = Math.atan2(bdy, bdx);
+              boss.dashVx = Math.cos(dashAng) * 290;
+              boss.dashVy = Math.sin(dashAng) * 290;
+              screenShakeTime = 0.3;
+              sound.playTone(180, 'square', 0.3, 0.4);
+            }
+          }
+
+          document.getElementById('bossHpFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+
+          if (bdist < boss.radius + 16 && player.invulnTimer <= 0) {
+            player.hp -= 32;
+            player.invulnTimer = 0.5;
+            screenShakeTime = 0.35;
+            sound.playHit();
+            if (player.hp <= 0) handleGameOver(false);
+          }
+        }
+      }
+
+      for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+        const ep = enemyProjectiles[i];
+        ep.life -= dt;
+        ep.x += ep.vx * dt;
+        ep.y += ep.vy * dt;
+
+        if (Math.hypot(ep.x - player.x, ep.y - player.y) < ep.radius + 14 && player.invulnTimer <= 0) {
+          player.hp -= ep.dmg;
+          player.invulnTimer = 0.4;
+          screenShakeTime = 0.2;
+          sound.playHit();
+          spawnParticles(ep.x, ep.y, '#f43f5e', 6);
+          enemyProjectiles.splice(i, 1);
+          if (player.hp <= 0) handleGameOver(false);
+          continue;
+        }
+
+        if (ep.life <= 0) enemyProjectiles.splice(i, 1);
+      }
+
+      updateSpells(dt);
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        enemies.forEach(en => {
+          if (Math.hypot(p.x - en.x, p.y - en.y) < en.radius + p.radius) {
+            en.hp -= p.dmg;
+            en.hitFlash = 0.12;
+
+            const kAngle = Math.atan2(en.y - player.y, en.x - player.x);
+            en.x += Math.cos(kAngle) * (en.isElite ? 4 : 14);
+            en.y += Math.sin(kAngle) * (en.isElite ? 4 : 14);
+
+            spawnDamageNumber(en.x, en.y, p.dmg);
+            sound.playHit();
+            if (!p.pierce || p.pierce <= 1) {
+              p.life = 0;
+            } else {
+              p.pierce--;
+            }
+          }
+        });
+
+        if (boss && Math.hypot(p.x - boss.x, p.y - boss.y) < boss.radius + p.radius) {
+          boss.hp -= p.dmg;
+          spawnDamageNumber(boss.x, boss.y, p.dmg);
+          p.life = 0;
+          if (boss.hp <= 0) handleGameOver(true);
+        }
+
+        tombstones.forEach(tb => {
+          if (Math.hypot(p.x - tb.x, p.y - tb.y) < tb.radius + p.radius) {
+            tb.hp -= p.dmg;
+            sound.playRockSmash();
+            spawnParticles(tb.x, tb.y, '#94a3b8', 4);
+            p.life = 0;
+          }
+        });
+
+        if (p.life <= 0) projectiles.splice(i, 1);
+      }
+
+      for (let i = tombstones.length - 1; i >= 0; i--) {
+        const tb = tombstones[i];
+        if (tb.hp <= 0) {
+          sound.playRockSmash();
+          spawnParticles(tb.x, tb.y, '#cbd5e1', 14);
+          
+          const roll = Math.random();
+          if (roll < 0.26) {
+            drops.push({ x: tb.x, y: tb.y, type: 'meat', val: 35 });
+          } else if (roll < 0.46) {
+            drops.push({ x: tb.x, y: tb.y, type: 'magnet', val: 1 });
+          } else if (roll < 0.66) {
+            drops.push({ x: tb.x, y: tb.y, type: 'bomb', val: 140 });
+          } else if (roll < 0.82) {
+            drops.push({ x: tb.x, y: tb.y, type: 'freeze', val: 4 });
+          } else {
+            drops.push({ x: tb.x, y: tb.y, type: 'gold', val: Math.floor(6 + Math.random() * 8) });
+          }
+          tombstones.splice(i, 1);
+        }
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (en.hp <= 0) {
+          player.kills++;
+          sound.playKill();
+          spawnParticles(en.x, en.y, en.isElite ? '#fbbf24' : '#9333ea', en.isElite ? 18 : 8);
+
+          const instantXp = Math.ceil(en.xp * 0.5);
+          const dropXp = en.xp - instantXp;
+          player.xp += instantXp;
+          spawnDamageNumber(player.x, player.y - 18, `+${instantXp} XP`, '#c084fc');
+          checkLevelUp();
+
+          if (dropXp > 0) {
+            drops.push({ x: en.x, y: en.y, type: 'xp', val: dropXp });
+          }
+
+          const goldRoll = en.isElite ? 1.0 : 0.45;
+          if (Math.random() < goldRoll) {
+            drops.push({
+              x: en.x, y: en.y,
+              type: 'gold',
+              val: en.isElite ? Math.floor(8 + Math.random() * 12) : Math.floor(1 + Math.random() * 3)
+            });
+          }
+          enemies.splice(i, 1);
+        }
+      }
+
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        const dist = Math.hypot(player.x - d.x, player.y - d.y);
+        const isConsumable = ['meat', 'magnet', 'bomb', 'freeze'].includes(d.type);
+
+        if (!isConsumable) {
+          const isAttractedByVacuum = vacuumActiveTimer > 0 && Math.hypot(vacuumOrigin.x - d.x, vacuumOrigin.y - d.y) < 650;
+          const normalAttractRadius = 60;
+          if (isAttractedByVacuum || dist < normalAttractRadius) {
+            const homingSpeed = isAttractedByVacuum ? 620 : 260;
+            d.x += ((player.x - d.x) / dist) * homingSpeed * dt;
+            d.y += ((player.y - d.y) / dist) * homingSpeed * dt;
+          }
+        }
+
+        if (dist < 26) {
+          if (d.type === 'xp') {
+            player.xp += d.val;
+            checkLevelUp();
+          } else if (d.type === 'gold') {
+            player.goldRun += d.val;
+            sound.playCoin();
+          } else if (d.type === 'meat') {
+            player.hp = Math.min(player.maxHp, player.hp + 35);
+            sound.playHeal();
+            spawnDamageNumber(player.x, player.y - 15, '+35 HP', '#22c55e');
+            showToast(currentLang === 'pl' ? '🥩 +35 PŻ WYLECZONE!' : '🥩 +35 HP RESTORED!');
+          } else if (d.type === 'magnet') {
+            vacuumActiveTimer = 4.0;
+            vacuumOrigin = { x: player.x, y: player.y };
+            sound.playVacuum();
+            showToast(currentLang === 'pl' ? '🧲 OBSZAROWE PRZYCIĄGNIĘCIE DUSZ!' : '🧲 SOUL VACUUM ACTIVATED!');
+          } else if (d.type === 'bomb') {
+            sound.playBomb();
+            screenShakeTime = 0.5;
+            const bombRadius = 480;
+            enemies.forEach(otherEn => {
+              const bDist = Math.hypot(otherEn.x - player.x, otherEn.y - player.y);
+              if (bDist < bombRadius) {
+                otherEn.hp -= 140;
+                otherEn.hitFlash = 0.15;
+                spawnDamageNumber(otherEn.x, otherEn.y, 140, '#f59e0b');
+                spawnParticles(otherEn.x, otherEn.y, '#f59e0b', 6);
+              }
+            });
+            showToast(currentLang === 'pl' ? '💣 FALA UDERZENIOWA (140 DMG)!' : '💣 BLAST WAVE (140 DMG)!');
+          } else if (d.type === 'freeze') {
+            freezeTimer = 4.0;
+            sound.playFreeze();
+            showToast(currentLang === 'pl' ? '⏱️ ZAMROŻENIE CZASU (4s)!' : '⏱️ FROST FREEZE (4s)!');
+          }
+          drops.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 25 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    /* ==========================================================================
+       DYNAMIC OFF-SCREEN ENEMY & ELITE SPAWNING
+       ========================================================================== */
+    function getOffscreenSpawnPoint() {
+      const angle = Math.random() * Math.PI * 2;
+      const diag = Math.hypot(canvas.width, canvas.height) / 2;
+      const spawnDist = diag + 70 + Math.random() * 110;
+      return {
+        x: player.x + Math.cos(angle) * spawnDist,
+        y: player.y + Math.sin(angle) * spawnDist
+      };
+    }
+
+    function spawnMixedEnemyOffscreen() {
+      const pt = getOffscreenSpawnPoint();
+      const time = player.survivalTimer;
+
+      let pool = [];
+      if (time < 45) {
+        pool = [{ type: 'ghoul', w: 60 }, { type: 'skeleton', w: 40 }];
+      } else if (time < 90) {
+        pool = [{ type: 'ghoul', w: 35 }, { type: 'skeleton', w: 35 }, { type: 'archer', w: 30 }];
+      } else if (time < 150) {
+        pool = [{ type: 'ghoul', w: 30 }, { type: 'skeleton', w: 25 }, { type: 'archer', w: 25 }, { type: 'hound', w: 20 }];
+      } else {
+        pool = [{ type: 'ghoul', w: 25 }, { type: 'skeleton', w: 25 }, { type: 'archer', w: 20 }, { type: 'hound', w: 15 }, { type: 'bat', w: 15 }];
+      }
+
+      const totalWeight = pool.reduce((acc, curr) => acc + curr.w, 0);
+      let roll = Math.random() * totalWeight;
+      let chosenType = pool[0].type;
+      for (let i = 0; i < pool.length; i++) {
+        if (roll <= pool[i].w) {
+          chosenType = pool[i].type;
+          break;
+        }
+        roll -= pool[i].w;
+      }
+
+      let hp = 36 + time * 0.3;
+      let dmg = 12;
+      let speed = 82;
+      let radius = 17;
+      let xp = 4;
+
+      if (chosenType === 'ghoul') {
+        hp = 38 + time * 0.3;
+        speed = 78 + Math.random() * 15;
+      } else if (chosenType === 'skeleton') {
+        hp = 35 + time * 0.28;
+        speed = 88;
+        dmg = 14;
+      } else if (chosenType === 'archer') {
+        hp = 28 + time * 0.22;
+        speed = 82;
+        dmg = 10;
+        xp = 5;
+      } else if (chosenType === 'hound') {
+        hp = 26 + time * 0.2;
+        speed = 135;
+        dmg = 10;
+        radius = 16;
+      } else if (chosenType === 'bat') {
+        hp = 22 + time * 0.18;
+        speed = 145;
+        dmg = 8;
+        radius = 15;
+      }
+
+      enemies.push({
+        x: pt.x, y: pt.y,
+        type: chosenType,
+        hp: hp, maxHp: hp,
+        dmg: dmg, speed: speed,
+        radius: radius, xp: xp,
+        isElite: false, hitFlash: 0, animTime: Math.random() * 10
+      });
+    }
+
+    function spawnEliteMiniBossOffscreen() {
+      const pt = getOffscreenSpawnPoint();
+      const time = player.survivalTimer;
+      const eliteTypes = ['ghoul', 'skeleton', 'hound'];
+      const chosenType = eliteTypes[Math.floor(Math.random() * eliteTypes.length)];
+
+      const hp = 350 + time * 2.2;
+      enemies.push({
+        x: pt.x, y: pt.y,
+        type: chosenType,
+        hp: hp, maxHp: hp,
+        dmg: 26, speed: 96,
+        radius: 25, xp: 25,
+        isElite: true, hitFlash: 0, animTime: 0
+      });
+
+      sound.playEliteAlert();
+      showToast(currentLang === 'pl' ? '⚠️ ELITARNY CZEMPION OTCHŁANI PRZYBYWA!' : '⚠️ ELITE TERROR DETECTED!');
+    }
+
+    function spawnDamageNumber(x, y, text, color = '#f87171') {
+      if (!gameSettings.damageNumbers) return;
+      floatingTexts.push({
+        x: x + (Math.random() * 16 - 8),
+        y: y - 10,
+        text: typeof text === 'number' ? Math.round(text) : text,
+        color: color,
+        life: 0.7
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 120;
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color: color,
+          radius: 2 + Math.random() * 3,
+          life: 0.35 + Math.random() * 0.3
+        });
+      }
+    }
+
+    /* ==========================================================================
+       ACTIVE SPELLS (RANGE-CHECKED BEFORE SHOOTING)
+       ========================================================================== */
+    function updateSpells(dt) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      Object.keys(player.spells).forEach(key => {
+        spellTimers[key] = (spellTimers[key] || 0) + dt;
+        const lvl = player.spells[key];
+
+        if (key === 'soul_bolt' && spellTimers[key] >= 0.75) {
+          const aim = getSpellAimTarget();
+          if (aim.hasTarget || aim.isManual) {
+            spellTimers[key] = 0;
+            projectiles.push({
+              x: player.x, y: player.y,
+              vx: Math.cos(aim.angle) * 420, vy: Math.sin(aim.angle) * 420,
+              dmg: 28 * (1 + lvl * 0.2), radius: 8, life: 1.4, color: '#c084fc', type: 'soul_bolt'
+            });
+          }
+        }
+
+        if (key === 'glacial' && spellTimers[key] >= 1.5) {
+          const aim = getSpellAimTarget();
+          if (aim.hasTarget || aim.isManual) {
+            spellTimers[key] = 0;
+            const count = 3 + lvl;
+            for (let i = 0; i < count; i++) {
+              const spread = (i - (count - 1) / 2) * 0.18;
+              projectiles.push({
+                x: player.x, y: player.y,
+                vx: Math.cos(aim.angle + spread) * 400,
+                vy: Math.sin(aim.angle + spread) * 400,
+                dmg: 18 * (1 + lvl * 0.15), radius: 7, life: 1.2, color: '#38bdf8', pierce: 2, type: 'ice'
+              });
+            }
+          }
+        }
+
+        if (key === 'hellfire' && spellTimers[key] >= 2.8) {
+          let target = null;
+          if (gameSettings.aimMode === 'manual') {
+            target = { x: player.x + (mousePos.x - cx), y: player.y + (mousePos.y - cy) };
+          } else {
+            const nearEn = findNearestEnemyInRange(AUTO_ENGAGE_RANGE);
+            if (nearEn) target = nearEn;
+            else {
+              const nearTb = findNearestTombstoneInRange(AUTO_ENGAGE_RANGE);
+              if (nearTb) target = nearTb;
+            }
+          }
+
+          if (target) {
+            spellTimers[key] = 0;
+            sound.playBomb();
+            screenShakeTime = 0.25;
+            const blastRadius = 70 + lvl * 15;
+            
+            enemies.forEach(en => {
+              if (Math.hypot(en.x - target.x, en.y - target.y) < blastRadius) {
+                en.hp -= 45 * (1 + lvl * 0.25);
+                en.hitFlash = 0.15;
+                spawnDamageNumber(en.x, en.y, 45 * (1 + lvl * 0.25), '#f97316');
+              }
+            });
+            tombstones.forEach(tb => {
+              if (Math.hypot(tb.x - target.x, tb.y - target.y) < blastRadius) {
+                tb.hp -= 45;
+              }
+            });
+            spawnParticles(target.x, target.y, '#f97316', 16);
+            spawnParticles(target.x, target.y, '#fbbf24', 8);
+          }
+        }
+
+        if (key === 'plague' && spellTimers[key] >= 2.5) {
+          let target = null;
+          if (gameSettings.aimMode === 'manual') {
+            target = { x: player.x + (mousePos.x - cx), y: player.y + (mousePos.y - cy) };
+          } else {
+            target = findNearestEnemyInRange(AUTO_ENGAGE_RANGE) || findNearestTombstoneInRange(AUTO_ENGAGE_RANGE);
+          }
+
+          if (target) {
+            spellTimers[key] = 0;
+            const blastRadius = 60 + lvl * 10;
+            sound.playTone(400, 'triangle', 0.2, 0.2);
+            
+            enemies.forEach(en => {
+              if (Math.hypot(en.x - target.x, en.y - target.y) < blastRadius) {
+                en.hp -= 26 * (1 + lvl * 0.2);
+                en.hitFlash = 0.12;
+                en.speed *= 0.85;
+                spawnDamageNumber(en.x, en.y, 26 * (1 + lvl * 0.2), '#4ade80');
+              }
+            });
+            tombstones.forEach(tb => {
+              if (Math.hypot(tb.x - target.x, tb.y - target.y) < blastRadius) {
+                tb.hp -= 26;
+              }
+            });
+            spawnParticles(target.x, target.y, '#22c55e', 14);
+          }
+        }
+
+        if (key === 'lightning' && spellTimers[key] >= 2.0) {
+          let targetOrigin = player;
+          if (gameSettings.aimMode === 'manual') {
+            const worldMx = player.x + (mousePos.x - cx);
+            const worldMy = player.y + (mousePos.y - cy);
+            let closestToCursor = null;
+            let minCDist = 280;
+            enemies.forEach(en => {
+              const d = Math.hypot(en.x - worldMx, en.y - worldMy);
+              if (d < minCDist) {
+                minCDist = d;
+                closestToCursor = en;
+              }
+            });
+            if (closestToCursor) targetOrigin = closestToCursor;
+          }
+
+          let chain = findEnemyChain(targetOrigin, 2 + lvl, 220);
+          if (chain.length > 0) {
+            spellTimers[key] = 0;
+            sound.playTone(850, 'sawtooth', 0.1, 0.25);
+            chain.forEach((en) => {
+              en.hp -= 32 * (1 + lvl * 0.2);
+              en.hitFlash = 0.15;
+              spawnDamageNumber(en.x, en.y, 32 * (1 + lvl * 0.2), '#38bdf8');
+              spawnParticles(en.x, en.y, '#67e8f9', 5);
+            });
+          }
+        }
+
+        if (key === 'blades') {
+          const bladeCount = 1 + lvl;
+          const orbitDist = 65;
+          for (let b = 0; b < bladeCount; b++) {
+            const curBladeAng = bladeAngle + (b * (Math.PI * 2 / bladeCount));
+            const bx = player.x + Math.cos(curBladeAng) * orbitDist;
+            const by = player.y + Math.sin(curBladeAng) * orbitDist;
+
+            enemies.forEach(en => {
+              if (Math.hypot(en.x - bx, en.y - by) < en.radius + 15) {
+                en.hp -= (24 * (1 + lvl * 0.15)) * dt * 3.5;
+                en.hitFlash = 0.08;
+                if (Math.random() < 0.2) {
+                  spawnDamageNumber(en.x, en.y, 16, '#c084fc');
+                  spawnParticles(bx, by, '#a855f7', 2);
+                }
+              }
+            });
+
+            tombstones.forEach(tb => {
+              if (Math.hypot(tb.x - bx, tb.y - by) < tb.radius + 16) {
+                tb.hp -= (32 * (1 + lvl * 0.15)) * dt * 4;
+                if (Math.random() < 0.25) {
+                  sound.playRockSmash();
+                  spawnParticles(bx, by, '#94a3b8', 2);
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+
+    function findNearestEnemyInRange(maxR) {
+      let nearest = null;
+      let minDist = maxR;
+      enemies.forEach(en => {
+        const d = Math.hypot(en.x - player.x, en.y - player.y);
+        if (d < minDist) {
+          minDist = d;
+          nearest = en;
+        }
+      });
+      return nearest;
+    }
+
+    function findNearestTombstoneInRange(maxR) {
+      let nearest = null;
+      let minDist = maxR;
+      tombstones.forEach(tb => {
+        const d = Math.hypot(tb.x - player.x, tb.y - player.y);
+        if (d < minDist) {
+          minDist = d;
+          nearest = tb;
+        }
+      });
+      return nearest;
+    }
+
+    function findEnemyChain(startOrigin, maxJumps, maxDist) {
+      let visited = [];
+      let currentOrigin = startOrigin;
+      for (let i = 0; i < maxJumps; i++) {
+        let best = null;
+        let bestDist = maxDist;
+        enemies.forEach(en => {
+          if (!visited.includes(en)) {
+            const d = Math.hypot(en.x - currentOrigin.x, en.y - currentOrigin.y);
+            if (d < bestDist) {
+              bestDist = d;
+              best = en;
+            }
+          }
+        });
+        if (best) {
+          visited.push(best);
+          currentOrigin = best;
+        } else {
+          break;
+        }
+      }
+      return visited;
+    }
+
+    /* ==========================================================================
+       CANVAS PROCEDURAL RENDERING & HIGH DETAIL GOTHIC GRAPHICS
+       ========================================================================== */
+    function renderGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      ctx.save();
+
+      if (screenShakeTime > 0 && gameSettings.screenShake) {
+        ctx.translate((Math.random() * 8 - 4), (Math.random() * 8 - 4));
+      }
+
+      ctx.translate(cx - player.x, cy - player.y);
+
+      // Gothic Ground Tiles
+      ctx.strokeStyle = '#120d1f';
+      ctx.lineWidth = 1.5;
+      const gridSize = 140;
+      const startX = Math.floor((player.x - cx) / gridSize) * gridSize;
+      const startY = Math.floor((player.y - cy) / gridSize) * gridSize;
+      for (let x = startX; x < startX + canvas.width + gridSize; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, startY);
+        ctx.lineTo(x, startY + canvas.height + gridSize);
+        ctx.stroke();
+      }
+      for (let y = startY; y < startY + canvas.height + gridSize; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(startX, y);
+        ctx.lineTo(startX + canvas.width + gridSize, y);
+        ctx.stroke();
+      }
+
+      tombstones.forEach(tb => drawTombstone(tb));
+      drops.forEach(d => drawDropItem(d));
+      enemies.forEach(en => drawEnemyProcedural(en));
+      if (boss) drawBossProcedural(boss);
+
+      enemyProjectiles.forEach(ep => {
+        if (ep.type === 'bone_arrow') {
+          drawBoneArrow(ep);
+        } else {
+          ctx.fillStyle = '#c084fc';
+          ctx.shadowColor = '#c084fc';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(ep.x, ep.y, ep.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      });
+
+      projectiles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      if (player.spells['blades']) {
+        const lvl = player.spells['blades'];
+        const bladeCount = 1 + lvl;
+        const orbitDist = 65;
+        for (let b = 0; b < bladeCount; b++) {
+          const curAng = bladeAngle + (b * (Math.PI * 2 / bladeCount));
+          const bx = player.x + Math.cos(curAng) * orbitDist;
+          const by = player.y + Math.sin(curAng) * orbitDist;
+          drawSpectralBlade(bx, by, curAng);
+        }
+      }
+
+      drawPlayer(player);
+
+      particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.font = 'bold 12px "JetBrains Mono"';
+      floatingTexts.forEach(ft => {
+        ctx.fillStyle = ft.color || '#f87171';
+        ctx.fillText(ft.text, ft.x, ft.y);
+      });
+
+      ctx.restore();
+
+      if (currentState === STATE.PLAYING && gameSettings.aimMode === 'manual') {
+        ctx.save();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 8;
+        
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 9, 0, Math.PI * 2);
+        ctx.moveTo(mousePos.x - 14, mousePos.y);
+        ctx.lineTo(mousePos.x - 4, mousePos.y);
+        ctx.moveTo(mousePos.x + 4, mousePos.y);
+        ctx.lineTo(mousePos.x + 14, mousePos.y);
+        ctx.moveTo(mousePos.x, mousePos.y - 14);
+        ctx.lineTo(mousePos.x, mousePos.y - 4);
+        ctx.moveTo(mousePos.x, mousePos.y + 4);
+        ctx.lineTo(mousePos.x, mousePos.y + 14);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(mousePos.x, mousePos.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (freezeTimer > 0) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* ==========================================================================
+       DETAILED PROCEDURAL CANVAS GRAPHICS (CLEAN VECTOR SILHOUETTES)
+       ========================================================================== */
+    function drawTombstone(tb) {
+      ctx.save();
+      ctx.translate(tb.x, tb.y);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(0, 11, 16, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-12, 10);
+      ctx.lineTo(-12, -8);
+      ctx.quadraticCurveTo(0, -22, 12, -8);
+      ctx.lineTo(12, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-2, -12, 4, 14);
+      ctx.fillRect(-6, -8, 12, 3);
+
+      if (tb.hp < tb.maxHp) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-4, -2);
+        ctx.lineTo(3, 4);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawDropItem(d) {
+      if (d.type === 'xp') {
+        ctx.fillStyle = '#c084fc';
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - 6);
+        ctx.lineTo(d.x + 5, d.y);
+        ctx.lineTo(d.x, d.y + 6);
+        ctx.lineTo(d.x - 5, d.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (d.type === 'gold') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.font = '20px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        let emoji = '🥩';
+        if (d.type === 'magnet') emoji = '🧲';
+        if (d.type === 'bomb') emoji = '💣';
+        if (d.type === 'freeze') emoji = '⏱️';
+        ctx.fillText(emoji, d.x, d.y);
+      }
+    }
+
+    function drawBoneArrow(ep) {
+      ctx.save();
+      ctx.translate(ep.x, ep.y);
+      ctx.rotate(ep.angle);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(10, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#dc2626';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(15, 0);
+      ctx.lineTo(8, -4);
+      ctx.lineTo(9, 0);
+      ctx.lineTo(8, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, -3);
+      ctx.lineTo(-10, 0);
+      ctx.lineTo(-14, 3);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* HIGH-DETAIL PROCEDURAL ENEMY SPRITES */
+    function drawEnemyProcedural(en) {
+      ctx.save();
+      ctx.translate(en.x, en.y);
+
+      // Deep ground contact shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, en.radius * 0.85, en.radius * 1.05, en.radius * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Elite Arcane Floor Sigil & Runic Aura (Replaced simple yellow circle!)
+      if (en.isElite) {
+        ctx.save();
+        const rotTime = en.animTime * 0.8;
+        ctx.strokeStyle = '#f59e0b';
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 1.8;
+        
+        ctx.beginPath();
+        ctx.arc(0, 4, en.radius + 12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Pulsing runic ticks
+        for (let r = 0; r < 6; r++) {
+          const rAng = rotTime + (r * Math.PI / 3);
+          const rx1 = Math.cos(rAng) * (en.radius + 8);
+          const ry1 = 4 + Math.sin(rAng) * (en.radius + 8);
+          const rx2 = Math.cos(rAng) * (en.radius + 14);
+          const ry2 = 4 + Math.sin(rAng) * (en.radius + 14);
+          ctx.beginPath();
+          ctx.moveTo(rx1, ry1);
+          ctx.lineTo(rx2, ry2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      const facing = (player.x < en.x) ? -1 : 1;
+      ctx.save();
+      ctx.scale(facing, 1);
+
+      if (en.hitFlash > 0) {
+        ctx.filter = 'brightness(2.5)';
+      }
+
+      const stride = Math.sin(en.animTime * 2.2) * 2;
+
+      // 1. GHOUL
+      if (en.type === 'ghoul') {
+        ctx.fillStyle = '#2d3748';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 15, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#4a5568';
+        ctx.beginPath();
+        ctx.arc(4, -13, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(7, -15, 2.5, 2);
+        ctx.fillRect(4, -15, 2, 2);
+
+        ctx.strokeStyle = '#718096';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(2, -4);
+        ctx.lineTo(14, 1 + stride);
+        ctx.moveTo(-2, -4);
+        ctx.lineTo(10, 4 - stride);
+        ctx.stroke();
+
+      // 2. SKELETON
+      } else if (en.type === 'skeleton') {
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -10); ctx.lineTo(0, 10);
+        ctx.moveTo(-7, -5); ctx.lineTo(7, -5);
+        ctx.moveTo(-6, -1); ctx.lineTo(6, -1);
+        ctx.moveTo(-5, 3); ctx.lineTo(5, 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, -14, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(1, -16, 2, 2.5);
+        ctx.fillRect(-3, -16, 2, 2.5);
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(6, 2);
+        ctx.lineTo(18, -6);
+        ctx.stroke();
+
+      // 3. ARCHER
+      } else if (en.type === 'archer') {
+        ctx.fillStyle = '#1e1338';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(11, 12);
+        ctx.lineTo(-10, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#0f0a1c';
+        ctx.beginPath();
+        ctx.arc(2, -12, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(4, -13, 2, 2);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(10, -2, 14, -Math.PI * 0.4, Math.PI * 0.4);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(10 + Math.cos(-Math.PI * 0.4) * 14, -2 + Math.sin(-Math.PI * 0.4) * 14);
+        ctx.lineTo(10 + Math.cos(Math.PI * 0.4) * 14, -2 + Math.sin(Math.PI * 0.4) * 14);
+        ctx.stroke();
+
+      // 4. PIEKIELNY OGAR (HELLHOUND - COMPLETE HIGH-DETAIL OVERHAUL)
+      } else if (en.type === 'hound') {
+        // Muscular curved predatory torso
+        ctx.fillStyle = '#181216';
+        ctx.beginPath();
+        ctx.moveTo(-14, 4);
+        ctx.quadraticCurveTo(-16, -6, -4, -8);
+        ctx.quadraticCurveTo(8, -10, 15, -2);
+        ctx.lineTo(12, 6);
+        ctx.quadraticCurveTo(0, 8, -14, 4);
+        ctx.fill();
+
+        // Hind and front legs with claws
+        ctx.strokeStyle = '#261b22';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-10, 4); ctx.lineTo(-13, 14 + stride);
+        ctx.moveTo(8, 5); ctx.lineTo(11, 14 - stride);
+        ctx.stroke();
+
+        // Spiked steel collar
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(9, -8);
+        ctx.lineTo(13, 1);
+        ctx.stroke();
+
+        // Wolf-Demon Head & Jagged Jaw
+        ctx.fillStyle = '#22151d';
+        ctx.beginPath();
+        ctx.moveTo(11, -8);
+        ctx.lineTo(21, -3);
+        ctx.lineTo(15, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Razor Sharp White Fangs
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(16, 0); ctx.lineTo(18, 4); ctx.lineTo(19, 0);
+        ctx.fill();
+
+        // Infernal Glowing Crimson Eyes
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#dc2626';
+        ctx.shadowBlur = 6;
+        ctx.fillRect(15, -5, 3, 2);
+        ctx.shadowBlur = 0;
+
+        // Flaming spines along the spine (animated flicker)
+        const spineFlicker = Math.sin(en.animTime * 6) * 1.5;
+        ctx.strokeStyle = '#f97316';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-8, -7); ctx.lineTo(-6, -14 + spineFlicker);
+        ctx.moveTo(-2, -9); ctx.lineTo(0, -17 + spineFlicker);
+        ctx.moveTo(4, -9); ctx.lineTo(7, -15 + spineFlicker);
+        ctx.stroke();
+
+        // Whipping bone tail
+        ctx.strokeStyle = '#450a0a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, 2);
+        ctx.quadraticCurveTo(-22, -2, -19, -9 + stride);
+        ctx.stroke();
+
+      // 5. NIETOPERZ CIENI / GARGOYLE (SHADOW BAT - DETAILED WINGS & EARS)
+      } else if (en.type === 'bat') {
+        const wingFlap = Math.sin(en.animTime * 5.5) * 12;
+
+        // Furred Demonic Torso & Talons
+        ctx.fillStyle = '#1e102d';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 7, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hooked feet claws
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-3, 8); ctx.lineTo(-4, 13);
+        ctx.moveTo(3, 8); ctx.lineTo(4, 13);
+        ctx.stroke();
+
+        // Gothic Articulated Wing Bones & Membranes
+        ctx.fillStyle = '#3b1854';
+        ctx.strokeStyle = '#581c87';
+        ctx.lineWidth = 2;
+
+        // Right Wing
+        ctx.beginPath();
+        ctx.moveTo(3, -4);
+        ctx.lineTo(14, -14 + wingFlap);
+        ctx.lineTo(24, -4 + wingFlap * 0.8);
+        ctx.quadraticCurveTo(18, 6 + wingFlap * 0.5, 5, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Left Wing
+        ctx.beginPath();
+        ctx.moveTo(-3, -4);
+        ctx.lineTo(-14, -14 + wingFlap);
+        ctx.lineTo(-24, -4 + wingFlap * 0.8);
+        ctx.quadraticCurveTo(-18, 6 + wingFlap * 0.5, -5, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Pointed Gothic Ears & Demon Head
+        ctx.fillStyle = '#29113e';
+        ctx.beginPath();
+        ctx.moveTo(-5, -6); ctx.lineTo(-7, -16); ctx.lineTo(-2, -9);
+        ctx.moveTo(5, -6); ctx.lineTo(7, -16); ctx.lineTo(2, -9);
+        ctx.fill();
+
+        // Glowing Crimson Slit Eyes
+        ctx.fillStyle = '#f43f5e';
+        ctx.shadowColor = '#e11d48';
+        ctx.shadowBlur = 6;
+        ctx.fillRect(-3, -4, 2, 2);
+        ctx.fillRect(1, -4, 2, 2);
+        ctx.shadowBlur = 0;
+      }
+
+      // ELITE MONSTER UPGRADES (Spiked Armor, Pauldrons & Arcane Great-Cleaver!)
+      if (en.isElite) {
+        // Spiked Iron Pauldrons (Shoulder Armor)
+        ctx.fillStyle = '#451a03';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(-14, -10); ctx.lineTo(-22, -18); ctx.lineTo(-10, -16);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(14, -10); ctx.lineTo(22, -18); ctx.lineTo(10, -16);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Heavy Runic Great-Cleaver in Hand
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(10, 2); ctx.lineTo(24, -10);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1c1917';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(22, -12);
+        ctx.lineTo(34, -22);
+        ctx.lineTo(28, -6);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+
+      ctx.restore(); // restore facing scale
+
+      // Elite Demonic Crown
+      if (en.isElite) {
+        ctx.font = 'bold 18px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👑', 0, -en.radius - 12);
+      }
+
+      // Health Bar
+      if (en.hp < en.maxHp || en.isElite) {
+        const barW = Math.max(en.isElite ? 42 : 24, en.radius * 1.8);
+        const barH = en.isElite ? 6 : 4;
+        const barX = -barW / 2;
+        const barY = -en.radius - (en.isElite ? 22 : 12);
+        
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+        ctx.fillRect(barX, barY, barW, barH);
+        
+        ctx.fillStyle = en.isElite ? '#f59e0b' : '#ef4444';
+        const fillW = Math.max(0, (en.hp / en.maxHp) * barW);
+        ctx.fillRect(barX, barY, fillW, barH);
+
+        ctx.strokeStyle = en.isElite ? '#fef08a' : '#000';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(barX, barY, barW, barH);
+      }
+
+      if (freezeTimer > 0) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.beginPath();
+        ctx.arc(0, 0, en.radius + 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* MALAKOR - HIGH TIER MONUMENTAL ARCHDEMON */
+    function drawBossProcedural(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      // Deep ground abyss shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.beginPath();
+      ctx.ellipse(0, b.radius * 0.95, b.radius * 1.4, b.radius * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const wingFlap = Math.sin(b.animTime * 1.8) * 8;
+
+      // Massive Archdemon Wings
+      ctx.save();
+      ctx.fillStyle = b.phase === 2 ? '#450a0a' : '#140822';
+      ctx.strokeStyle = b.phase === 2 ? '#dc2626' : '#7c3aed';
+      ctx.lineWidth = 2.5;
+
+      // Left Sweeping Wing
+      ctx.beginPath();
+      ctx.moveTo(-10, -10);
+      ctx.quadraticCurveTo(-45, -60 + wingFlap, -75, -25 + wingFlap);
+      ctx.lineTo(-65, 5 + wingFlap * 0.5);
+      ctx.quadraticCurveTo(-40, 20, -10, 15);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Right Sweeping Wing
+      ctx.beginPath();
+      ctx.moveTo(10, -10);
+      ctx.quadraticCurveTo(45, -60 + wingFlap, 75, -25 + wingFlap);
+      ctx.lineTo(65, 5 + wingFlap * 0.5);
+      ctx.quadraticCurveTo(40, 20, 10, 15);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Netherfire glowing veins in wings
+      ctx.strokeStyle = b.phase === 2 ? '#f59e0b' : '#c084fc';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-15, -8); ctx.lineTo(-55, -28 + wingFlap);
+      ctx.moveTo(15, -8); ctx.lineTo(55, -28 + wingFlap);
+      ctx.stroke();
+      ctx.restore();
+
+      // Obsidian Plate Cuirass (Torso)
+      ctx.fillStyle = '#0a0612';
+      ctx.strokeStyle = '#581c87';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 28, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Pulsing Netherfire Soul Core
+      ctx.fillStyle = b.phase === 2 ? '#ef4444' : '#a855f7';
+      ctx.shadowColor = b.phase === 2 ? '#dc2626' : '#9333ea';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Heavy Horned Skull Face
+      ctx.fillStyle = '#1e112a';
+      ctx.beginPath();
+      ctx.arc(0, -26, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Giant Sweeping Demon Horns with Gold Rings
+      ctx.strokeStyle = b.phase === 2 ? '#ef4444' : '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-8, -34); ctx.quadraticCurveTo(-24, -54, -36, -38);
+      ctx.moveTo(8, -34); ctx.quadraticCurveTo(24, -54, 36, -38);
+      ctx.stroke();
+
+      // Burning Nether Eyes
+      ctx.fillStyle = '#fef08a';
+      ctx.shadowColor = '#fef08a';
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-6, -29, 4, 3);
+      ctx.fillRect(2, -29, 4, 3);
+      ctx.shadowBlur = 0;
+
+      // Towering Void Great-Scythe in Right Arm
+      ctx.strokeStyle = '#4b5563';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(22, 22); ctx.lineTo(38, -48);
+      ctx.stroke();
+
+      ctx.fillStyle = b.phase === 2 ? '#ef4444' : '#a855f7';
+      ctx.shadowColor = b.phase === 2 ? '#dc2626' : '#9333ea';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(38, -48);
+      ctx.quadraticCurveTo(65, -55, 52, -26);
+      ctx.quadraticCurveTo(44, -38, 38, -48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Majestic Floating Demon Crown
+      ctx.font = '26px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('👑', 0, -52);
+
+      ctx.restore();
+    }
+
+    function drawSpectralBlade(x, y, ang) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang + Math.PI / 2);
+
+      ctx.fillStyle = '#c084fc';
+      ctx.shadowColor = '#a855f7';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.quadraticCurveTo(8, 0, 0, 14);
+      ctx.quadraticCurveTo(2, 0, 0, -14);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+    }
+
+    function drawPlayer(p) {
+      const hero = HEROES.find(h => h.id === metaSave.activeHeroId) || HEROES[0];
+      const hData = metaSave.heroes[hero.id];
+      const rankInfo = HERO_RANKS[hData.rank];
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      ctx.strokeStyle = rankInfo.color;
+      ctx.shadowColor = rankInfo.color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 16, 20, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      if (hData.rank === 4) {
+        ctx.font = '16px serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('👑', 0, -28);
+      }
+
+      ctx.scale(p.facing, 1);
+
+      if (p.invulnTimer > 0 && Math.floor(Date.now() / 80) % 2 === 0) {
+        ctx.globalAlpha = 0.4;
+      }
+
+      ctx.font = '34px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(hero.icon, 0, 0);
+
+      ctx.globalAlpha = 1.0;
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       LEVEL 1 REWARDS: SHARDS 🔮, PUZZLES 🧩 & GOLD 🪙
+       ========================================================================== */
+    function handleGameOver(isVictory) {
+      currentState = STATE.GAMEOVER;
+      setGlobalTopBarVisible(false);
+
+      const targetDuration = 300;
+      const survivalTime = player.survivalTimer;
+      const progressRatio = Math.min(1.0, survivalTime / targetDuration);
+
+      let gainedShards = 0;
+      let gainedPuzzles = 0;
+      let bonusGold = isVictory ? 500 : 0;
+
+      if (isVictory) {
+        gainedShards = 80;
+        gainedPuzzles = 3;
+      } else {
+        gainedShards = Math.floor(15 + progressRatio * (40 - 15));
+        gainedPuzzles = survivalTime >= 150 ? 1 : 0;
+      }
+
+      const totalGoldGained = player.goldRun + bonusGold;
+      metaSave.gold += totalGoldGained;
+
+      const activeH = metaSave.heroes[metaSave.activeHeroId];
+      activeH.shards += gainedShards;
+      activeH.puzzles = (activeH.puzzles || 0) + gainedPuzzles;
+
+      writeSave();
+
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('gameOverModal').classList.remove('hidden');
+
+      const title = document.getElementById('goHeaderTitle');
+      const icon = document.getElementById('goHeaderIcon');
+      const sub = document.getElementById('goHeaderSub');
+
+      if (isVictory) {
+        icon.innerText = '👑';
+        title.innerText = currentLang === 'pl' ? 'ŚWIT NADEJSZEDŁ - OTCHŁAŃ POKONANA!' : 'DAWN ARRIVES - ABYSS CONQUERED!';
+        title.className = 'font-cinzel text-2xl sm:text-3xl font-black text-amber-300 glow-gold mb-1';
+        sub.innerText = currentLang === 'pl' ? 'Malakor został wygnany, a cmentarz oczyszczony porannym blaskiem.' : 'Malakor is banished, purifying the graveyard.';
+      } else {
+        icon.innerText = '💀';
+        title.innerText = currentLang === 'pl' ? 'ŚMIERĆ CIĘ POCHŁONĘŁA' : 'DEATH CLAIMED YOU';
+        title.className = 'font-cinzel text-2xl sm:text-3xl font-black text-red-400 glow-red mb-1';
+        sub.innerText = currentLang === 'pl' ? 'Twoja dusza roztrzaskała się wśród cmentarnych cieni.' : 'Your soul was consumed by the graveyard shadows.';
+      }
+
+      const mins = Math.floor(survivalTime / 60);
+      const secs = Math.floor(survivalTime % 60);
+      document.getElementById('goStatTime').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      document.getElementById('goStatKills').innerText = player.kills;
+      document.getElementById('goStatGold').innerText = `+${player.goldRun} 🪙 ${bonusGold > 0 ? `(+${bonusGold} BONUS)` : ''}`;
+      document.getElementById('goStatShards').innerText = `+${gainedShards} 🔮`;
+      document.getElementById('goStatPuzzles').innerText = `+${gainedPuzzles} 🧩`;
+      document.getElementById('goStatBank').innerText = `${metaSave.gold} 🪙`;
+
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+    }
+
+    /* ==========================================================================
+       STARTUP INITIALIZATION & EVENT LISTENERS
+       ========================================================================== */
+    function initGameApp() {
+      readSave();
+      applyLanguageUI();
+      setGlobalTopBarVisible(true);
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+      requestAnimationFrame(gameLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGameApp);
+    } else {
+      initGameApp();
+    }
+
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sound.init();
+      resetGame();
+      document.getElementById('menuModal').classList.add('hidden');
+      setGlobalTopBarVisible(false);
+      document.getElementById('hud').classList.remove('hidden');
+      currentState = STATE.PLAYING;
+    });
+
+    const openHeroModal = () => {
+      sound.init();
+      currentState = STATE.HERO_SELECT;
+      setGlobalTopBarVisible(false);
+      renderHeroSelectUI();
+      document.getElementById('menuModal').classList.add('hidden');
+      document.getElementById('heroSelectModal').classList.remove('hidden');
+    };
+
+    document.getElementById('btnOpenHeroSelect').addEventListener('click', openHeroModal);
+    document.getElementById('menuEquippedCard').addEventListener('click', openHeroModal);
+
+    document.getElementById('btnCloseHeroSelect').addEventListener('click', () => {
+      document.getElementById('heroSelectModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('hidden');
+      currentState = STATE.MENU;
+      setGlobalTopBarVisible(true);
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+    });
+
+    document.getElementById('btnBackFromSanctum').addEventListener('click', () => {
+      document.getElementById('heroSanctumModal').classList.add('hidden');
+      document.getElementById('heroSelectModal').classList.remove('hidden');
+      renderHeroSelectUI();
+    });
+
+    document.getElementById('btnOpenVault').addEventListener('click', () => {
+      document.getElementById('menuModal').classList.add('hidden');
+      openVaultModal('chests');
+    });
+
+    document.getElementById('btnCloseVault').addEventListener('click', () => {
+      document.getElementById('vaultModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('hidden');
+      currentState = STATE.MENU;
+      setGlobalTopBarVisible(true);
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+    });
+
+    document.getElementById('btnOpenShop').addEventListener('click', () => {
+      sound.init();
+      currentState = STATE.SHOP;
+      setGlobalTopBarVisible(false);
+      renderShopUI();
+      document.getElementById('menuModal').classList.add('hidden');
+      document.getElementById('shopModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnCloseShop').addEventListener('click', () => {
+      document.getElementById('shopModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('hidden');
+      currentState = STATE.MENU;
+      setGlobalTopBarVisible(true);
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+    });
+
+    const toggleLang = () => {
+      sound.init();
+      currentLang = currentLang === 'en' ? 'pl' : 'en';
+      applyLanguageUI();
+    };
+    document.getElementById('btnLangToggle').addEventListener('click', toggleLang);
+    const setLangBtn = document.getElementById('btnSettingsLangToggle');
+    if (setLangBtn) setLangBtn.addEventListener('click', toggleLang);
+
+    const aimToggleBtn = document.getElementById('btnQuickAimToggle');
+    if (aimToggleBtn) {
+      aimToggleBtn.addEventListener('click', () => {
+        sound.init();
+        gameSettings.aimMode = gameSettings.aimMode === 'auto' ? 'manual' : 'auto';
+        document.getElementById('hudAimModeText').innerText = gameSettings.aimMode === 'auto' ? 'AUTO-AIM' : 'MANUAL';
+        showToast(gameSettings.aimMode === 'auto' ? t('toast_aim_auto') : t('toast_aim_manual'));
+      });
+    }
+
+    const resetSaveBtn = document.getElementById('btnResetSave');
+    if (resetSaveBtn) {
+      resetSaveBtn.addEventListener('click', () => {
+        if (confirm(currentLang === 'pl' ? 'Czy na pewno chcesz zresetować postęp?' : 'Are you sure you want to reset all progress?')) {
+          localStorage.removeItem('soul_weaver_save_v4');
+          location.reload();
+        }
+      });
+    }
+
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      sound.init();
+      settingsModal.classList.remove('hidden');
+    });
+    const inGameSettings = document.getElementById('btnInGameSettings');
+    if (inGameSettings) {
+      inGameSettings.addEventListener('click', () => {
+        sound.init();
+        settingsModal.classList.remove('hidden');
+      });
+    }
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+    });
+
+    document.getElementById('btnRestartGame').addEventListener('click', () => {
+      resetGame();
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      currentState = STATE.PLAYING;
+    });
+
+    document.getElementById('btnReturnMenu').addEventListener('click', () => {
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('menuModal').classList.remove('hidden');
+      currentState = STATE.MENU;
+      setGlobalTopBarVisible(true);
+      updateMenuBankDisplay();
+      updateEquippedHeroPreview();
+    });
+
+    document.getElementById('btnGoShop').addEventListener('click', () => {
+      document.getElementById('gameOverModal').classList.add('hidden');
+      document.getElementById('shopModal').classList.remove('hidden');
+      currentState = STATE.SHOP;
+      renderShopUI();
+    });
+  </script>
+</body>
+</html>
