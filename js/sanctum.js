@@ -17,7 +17,8 @@
       const hData = metaSave.heroes[hero.id];
       const rankInfo = HERO_RANKS[hData.rank];
 
-      document.getElementById('sanctumHeroName').innerText = `${hero.icon} ${hero.name.toUpperCase()}`;
+      document.getElementById('sanctumHeroName').innerText = hero.name.toUpperCase();
+      gyHeroImage(document.getElementById('sanctumHeroArt'),hero,true);
       const badge = document.getElementById('sanctumRankBadge');
       badge.innerText = currentLang === 'pl' ? rankInfo.namePl : rankInfo.name;
       badge.style.color = rankInfo.color;

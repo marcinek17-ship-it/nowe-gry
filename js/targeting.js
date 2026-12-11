@@ -14,7 +14,7 @@
 
       let bestTarget = null;
       let minEnemyDist = AUTO_ENGAGE_RANGE;
-      enemies.forEach(en => {
+      [...enemies,...(boss?[boss]:[])].forEach(en => {
         const d = Math.hypot(en.x - player.x, en.y - player.y);
         if (d < minEnemyDist) {
           minEnemyDist = d;

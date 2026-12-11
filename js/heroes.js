@@ -17,7 +17,7 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-2">
-                <span class="text-3xl">${hero.icon}</span>
+                <span class="text-3xl hero-card-icon">${hero.icon}</span>
                 <div>
                   <h3 class="font-cinzel text-sm sm:text-base font-bold text-gray-100">${hero.name}</h3>
                   <span class="text-[9px] font-mono px-2 py-0.5 rounded font-bold uppercase" style="color: ${rankInfo.color}; background-color: ${rankInfo.color}22">
@@ -44,6 +44,7 @@
           </div>
         `;
 
+        gyHeroImage(card.querySelector('.hero-card-icon'),hero);
         card.querySelector('.btn-select-hero').addEventListener('click', () => {
           sound.init();
           metaSave.activeHeroId = hero.id;

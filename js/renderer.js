@@ -14,29 +14,12 @@
 
       ctx.translate(cx - player.x, cy - player.y);
 
-      // Gothic Ground Tiles
-      ctx.strokeStyle = '#120d1f';
-      ctx.lineWidth = 1.5;
-      const gridSize = 140;
-      const startX = Math.floor((player.x - cx) / gridSize) * gridSize;
-      const startY = Math.floor((player.y - cy) / gridSize) * gridSize;
-      for (let x = startX; x < startX + canvas.width + gridSize; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, startY);
-        ctx.lineTo(x, startY + canvas.height + gridSize);
-        ctx.stroke();
-      }
-      for (let y = startY; y < startY + canvas.height + gridSize; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(startX, y);
-        ctx.lineTo(startX + canvas.width + gridSize, y);
-        ctx.stroke();
-      }
-
-      tombstones.forEach(tb => drawTombstone(tb));
-      drops.forEach(d => drawDropItem(d));
-      enemies.forEach(en => drawEnemyProcedural(en));
-      if (boss) drawBossProcedural(boss);
+      gyDrawGround();
+      gyDrawHazards();
+      const worldObjects=[...gy.decor.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...gy.objects.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...tombstones.map(t=>({y:t.y,draw:()=>gyDrawTomb(t)})),...enemies.map(e=>({y:e.y,draw:()=>gyDrawEnemy(e)}))];
+      if(boss)worldObjects.push({y:boss.y,draw:()=>gyDrawBoss(boss)});
+      drops.forEach(d=>drawDropItem(d));
+      worldObjects.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
 
       enemyProjectiles.forEach(ep => {
         if (ep.type === 'bone_arrow') {
@@ -74,7 +57,7 @@
         }
       }
 
-      drawPlayer(player);
+      if(!gyDrawHero(player))drawPlayer(player);
 
       particles.forEach(pt => {
         ctx.fillStyle = pt.color;

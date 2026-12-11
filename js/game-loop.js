@@ -19,11 +19,11 @@
     function triggerMalakorAwakening(reason) {
       if (boss) return;
       boss = {
-        x: player.x, y: player.y - 380,
+        x: player.x, y: gyClamp(player.y - 380),
         hp: 4600, maxHp: 4600,
         speed: 88, phase: 1, radius: 46,
         attackTimer: 0, dashTimer: 0, isDashing: false, dashVx: 0, dashVy: 0,
-        animTime: 0, summonsDone: false
+        animTime: 0, summonsDone: false, dashWarn:0
       };
       document.getElementById('hudBossBar').classList.remove('hidden');
       sound.playBomb();
@@ -44,13 +44,7 @@
       if (screenShakeTime > 0) screenShakeTime -= dt;
       if (vacuumActiveTimer > 0) vacuumActiveTimer -= dt;
 
-      if (!boss) {
-        if (player.kills >= 500) {
-          triggerMalakorAwakening('500_kills');
-        } else if (player.survivalTimer >= 300) {
-          triggerMalakorAwakening('timeout');
-        }
-      }
+      if (!boss && player.survivalTimer >= GRAVEYARD.duration) triggerMalakorAwakening('timeout');
 
       let dx = 0;
       let dy = 0;
@@ -88,19 +82,12 @@
       player.y += player.vy * dt;
       if (player.invulnTimer > 0) player.invulnTimer -= dt;
 
-      while (tombstones.length < 32) {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 450 + Math.random() * 550;
-        tombstones.push({
-          x: player.x + Math.cos(ang) * dist,
-          y: player.y + Math.sin(ang) * dist,
-          hp: 35, maxHp: 35, radius: 20
-        });
-      }
+      gyUpdate(dt);
+      if(currentState!==STATE.PLAYING)return;
 
       spawnTimer += dt;
-      const targetMaxMobs = Math.min(54, Math.floor(32 + (player.survivalTimer / 300) * 22));
-      const spawnInterval = Math.max(0.45, 0.95 - (player.survivalTimer / 300) * 0.45);
+      const targetMaxMobs = boss ? 8 : Math.min(60, Math.floor(26 + (player.survivalTimer / 300) * 34));
+      const spawnInterval = boss ? 2.8 : Math.max(0.45, 0.95 - (player.survivalTimer / 300) * 0.45);
 
       if (spawnTimer >= spawnInterval && freezeTimer <= 0 && enemies.length < targetMaxMobs) {
         spawnTimer = 0;
@@ -110,7 +97,7 @@
         }
       }
 
-      if (player.survivalTimer >= 90) {
+      if (!boss && player.survivalTimer >= 120) {
         eliteTimer += dt;
         const eliteInterval = 38;
         const currentElites = enemies.filter(e => e.isElite).length;
@@ -129,17 +116,19 @@
           const edx = player.x - en.x;
           const edy = player.y - en.y;
           const edist = Math.hypot(edx, edy);
+          gySpecial(en,dt,edist);
+          en.chargeTime=Math.max(0,(en.chargeTime||0)-dt);
 
           if (en.type === 'archer') {
-            en.shootCooldown = (en.shootCooldown || 2.2) - dt;
+            en.shootCooldown = (en.shootCooldown ?? 2.2) - dt;
             const preferredDist = 240;
 
-            if (edist < 160) {
+            if (edist > 0 && edist < 160) {
               en.x -= (edx / edist) * en.speed * 0.9 * dt;
               en.y -= (edy / edist) * en.speed * 0.9 * dt;
             } else if (edist > preferredDist + 60) {
-              en.x += (edx / edist) * en.speed * dt;
-              en.y += (edy / edist) * en.speed * dt;
+              en.x += (edx / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
+              en.y += (edy / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
             }
 
             if (en.shootCooldown <= 0 && edist < 420) {
@@ -157,8 +146,8 @@
             }
           } else {
             if (edist > 0) {
-              en.x += (edx / edist) * en.speed * dt;
-              en.y += (edy / edist) * en.speed * dt;
+              en.x += (edx / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
+              en.y += (edy / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
             }
           }
 
@@ -177,113 +166,14 @@
             }
           }
 
-          if (edist < en.radius + 15 && player.invulnTimer <= 0) {
-            player.hp -= en.dmg;
-            player.invulnTimer = 0.45;
-            screenShakeTime = 0.2;
-            sound.playHit();
-            if (player.hp <= 0) {
-              if (player.revivesLeft > 0) {
-                player.revivesLeft--;
-                player.hp = Math.round(player.maxHp * 0.5);
-                player.invulnTimer = 2.0;
-                showToast('✨ SOUL RESURRECTION!');
-              } else {
-                handleGameOver(false);
-              }
-            }
-          }
+          en.x=gyClamp(en.x);en.y=gyClamp(en.y);
+          if (Math.hypot(en.x-player.x,en.y-player.y)<en.radius+15)gyDamage(en.dmg);
+          if(currentState!==STATE.PLAYING)return;
         }
 
-        if (boss) {
-          boss.animTime += dt * 3;
-          boss.attackTimer = (boss.attackTimer || 0) + dt;
-          boss.dashTimer = (boss.dashTimer || 0) + dt;
-
-          const bdx = player.x - boss.x;
-          const bdy = player.y - boss.y;
-          const bdist = Math.hypot(bdx, bdy);
-
-          if (boss.hp < boss.maxHp * 0.5 && boss.phase === 1) {
-            boss.phase = 2;
-            boss.speed = 110;
-            document.getElementById('bossPhaseText').innerText = 'Phase 2 (Enraged)';
-            document.getElementById('bossPhaseText').className = 'text-[10px] text-red-400 font-black uppercase animate-pulse';
-            screenShakeTime = 0.5;
-            sound.playBomb();
-            showToast(currentLang === 'pl' ? '👿 MALAKOR W ROZPACZY: SKRZYDŁA OTCHŁANI PŁONĄ!' : '👿 MALAKOR ENRAGES: NETHERFIRE WINGS AWAKEN!');
-          }
-
-          if (boss.hp < boss.maxHp * 0.66 && !boss.summonsDone) {
-            boss.summonsDone = true;
-            for (let k = 0; k < 6; k++) {
-              const kAng = (k / 6) * Math.PI * 2;
-              enemies.push({
-                x: boss.x + Math.cos(kAng) * 70,
-                y: boss.y + Math.sin(kAng) * 70,
-                type: k % 2 === 0 ? 'skeleton' : 'archer',
-                hp: 55, maxHp: 55, dmg: 14, speed: 95, radius: 18, xp: 6,
-                isElite: false, hitFlash: 0, animTime: 0
-              });
-            }
-          }
-
-          const attackInterval = boss.phase === 2 ? 2.8 : 3.8;
-          if (boss.attackTimer >= attackInterval) {
-            boss.attackTimer = 0;
-            const boltCount = boss.phase === 2 ? 10 : 7;
-            for (let b = 0; b < boltCount; b++) {
-              const baseAng = Math.atan2(bdy, bdx);
-              const spread = (b - (boltCount - 1) / 2) * (boss.phase === 2 ? 0.35 : 0.25);
-              const totalAng = baseAng + spread;
-              enemyProjectiles.push({
-                x: boss.x, y: boss.y,
-                vx: Math.cos(totalAng) * 230,
-                vy: Math.sin(totalAng) * 230,
-                angle: totalAng,
-                dmg: 18, radius: 8, life: 3.2,
-                type: 'void_bolt'
-              });
-            }
-            sound.playTone(320, 'sawtooth', 0.25, 0.3);
-          }
-
-          if (boss.isDashing) {
-            boss.x += boss.dashVx * dt;
-            boss.y += boss.dashVy * dt;
-            if (boss.dashDuration > 0) {
-              boss.dashDuration -= dt;
-            } else {
-              boss.isDashing = false;
-            }
-          } else {
-            if (bdist > 0) {
-              boss.x += (bdx / bdist) * boss.speed * dt;
-              boss.y += (bdy / bdist) * boss.speed * dt;
-            }
-            if (boss.dashTimer >= 7.0 && bdist < 400) {
-              boss.dashTimer = 0;
-              boss.isDashing = true;
-              boss.dashDuration = 0.9;
-              const dashAng = Math.atan2(bdy, bdx);
-              boss.dashVx = Math.cos(dashAng) * 290;
-              boss.dashVy = Math.sin(dashAng) * 290;
-              screenShakeTime = 0.3;
-              sound.playTone(180, 'square', 0.3, 0.4);
-            }
-          }
-
-          document.getElementById('bossHpFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
-
-          if (bdist < boss.radius + 16 && player.invulnTimer <= 0) {
-            player.hp -= 32;
-            player.invulnTimer = 0.5;
-            screenShakeTime = 0.35;
-            sound.playHit();
-            if (player.hp <= 0) handleGameOver(false);
-          }
-        }
+        if (boss) gyBoss(dt);
       }
+      if(currentState!==STATE.PLAYING)return;
 
       for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
         const ep = enemyProjectiles[i];
@@ -292,13 +182,10 @@
         ep.y += ep.vy * dt;
 
         if (Math.hypot(ep.x - player.x, ep.y - player.y) < ep.radius + 14 && player.invulnTimer <= 0) {
-          player.hp -= ep.dmg;
-          player.invulnTimer = 0.4;
-          screenShakeTime = 0.2;
-          sound.playHit();
-          spawnParticles(ep.x, ep.y, '#f43f5e', 6);
-          enemyProjectiles.splice(i, 1);
-          if (player.hp <= 0) handleGameOver(false);
+          gyDamage(ep.dmg);
+          spawnParticles(ep.x,ep.y,'#f43f5e',6);
+          enemyProjectiles.splice(i,1);
+          if(currentState!==STATE.PLAYING)return;
           continue;
         }
 
@@ -306,6 +193,7 @@
       }
 
       updateSpells(dt);
+      if(boss&&boss.hp<=0){handleGameOver(true);return;}
 
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
@@ -315,7 +203,7 @@
 
         enemies.forEach(en => {
           if (Math.hypot(p.x - en.x, p.y - en.y) < en.radius + p.radius) {
-            en.hp -= p.dmg;
+            en.hp -= p.dmg * (gy.power>0?1.25:1);
             en.hitFlash = 0.12;
 
             const kAngle = Math.atan2(en.y - player.y, en.x - player.x);
@@ -333,10 +221,10 @@
         });
 
         if (boss && Math.hypot(p.x - boss.x, p.y - boss.y) < boss.radius + p.radius) {
-          boss.hp -= p.dmg;
+          boss.hp -= p.dmg * (gy.power>0?1.25:1);
           spawnDamageNumber(boss.x, boss.y, p.dmg);
           p.life = 0;
-          if (boss.hp <= 0) handleGameOver(true);
+          if (boss.hp <= 0){handleGameOver(true);return;}
         }
 
         tombstones.forEach(tb => {
@@ -377,6 +265,7 @@
         const en = enemies[i];
         if (en.hp <= 0) {
           player.kills++;
+          gyDefeated(en);
           sound.playKill();
           spawnParticles(en.x, en.y, en.isElite ? '#fbbf24' : '#9333ea', en.isElite ? 18 : 8);
 
@@ -410,7 +299,7 @@
         if (!isConsumable) {
           const isAttractedByVacuum = vacuumActiveTimer > 0 && Math.hypot(vacuumOrigin.x - d.x, vacuumOrigin.y - d.y) < 650;
           const normalAttractRadius = 60;
-          if (isAttractedByVacuum || dist < normalAttractRadius) {
+          if (dist>0 && (isAttractedByVacuum || dist < normalAttractRadius)) {
             const homingSpeed = isAttractedByVacuum ? 620 : 260;
             d.x += ((player.x - d.x) / dist) * homingSpeed * dt;
             d.y += ((player.y - d.y) / dist) * homingSpeed * dt;

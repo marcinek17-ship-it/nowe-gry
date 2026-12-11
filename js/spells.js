@@ -57,9 +57,9 @@
             screenShakeTime = 0.25;
             const blastRadius = 70 + lvl * 15;
             
-            enemies.forEach(en => {
+            [...enemies,...(boss?[boss]:[])].forEach(en => {
               if (Math.hypot(en.x - target.x, en.y - target.y) < blastRadius) {
-                en.hp -= 45 * (1 + lvl * 0.25);
+                en.hp -= (45 * (1 + lvl * 0.25)) * (gy.power>0?1.25:1);
                 en.hitFlash = 0.15;
                 spawnDamageNumber(en.x, en.y, 45 * (1 + lvl * 0.25), '#f97316');
               }
@@ -87,11 +87,11 @@
             const blastRadius = 60 + lvl * 10;
             sound.playTone(400, 'triangle', 0.2, 0.2);
             
-            enemies.forEach(en => {
+            [...enemies,...(boss?[boss]:[])].forEach(en => {
               if (Math.hypot(en.x - target.x, en.y - target.y) < blastRadius) {
-                en.hp -= 26 * (1 + lvl * 0.2);
+                en.hp -= (26 * (1 + lvl * 0.2)) * (gy.power>0?1.25:1);
                 en.hitFlash = 0.12;
-                en.speed *= 0.85;
+                if(en!==boss)en.speed *= 0.85;
                 spawnDamageNumber(en.x, en.y, 26 * (1 + lvl * 0.2), '#4ade80');
               }
             });
@@ -111,7 +111,7 @@
             const worldMy = player.y + (mousePos.y - cy);
             let closestToCursor = null;
             let minCDist = 280;
-            enemies.forEach(en => {
+            [...enemies,...(boss?[boss]:[])].forEach(en => {
               const d = Math.hypot(en.x - worldMx, en.y - worldMy);
               if (d < minCDist) {
                 minCDist = d;
@@ -126,7 +126,7 @@
             spellTimers[key] = 0;
             sound.playTone(850, 'sawtooth', 0.1, 0.25);
             chain.forEach((en) => {
-              en.hp -= 32 * (1 + lvl * 0.2);
+              en.hp -= (32 * (1 + lvl * 0.2)) * (gy.power>0?1.25:1);
               en.hitFlash = 0.15;
               spawnDamageNumber(en.x, en.y, 32 * (1 + lvl * 0.2), '#38bdf8');
               spawnParticles(en.x, en.y, '#67e8f9', 5);
@@ -142,9 +142,9 @@
             const bx = player.x + Math.cos(curBladeAng) * orbitDist;
             const by = player.y + Math.sin(curBladeAng) * orbitDist;
 
-            enemies.forEach(en => {
+            [...enemies,...(boss?[boss]:[])].forEach(en => {
               if (Math.hypot(en.x - bx, en.y - by) < en.radius + 15) {
-                en.hp -= (24 * (1 + lvl * 0.15)) * dt * 3.5;
+                en.hp -= ((24 * (1 + lvl * 0.15)) * dt * 3.5) * (gy.power>0?1.25:1);
                 en.hitFlash = 0.08;
                 if (Math.random() < 0.2) {
                   spawnDamageNumber(en.x, en.y, 16, '#c084fc');
@@ -170,7 +170,7 @@
     function findNearestEnemyInRange(maxR) {
       let nearest = null;
       let minDist = maxR;
-      enemies.forEach(en => {
+      [...enemies,...(boss?[boss]:[])].forEach(en => {
         const d = Math.hypot(en.x - player.x, en.y - player.y);
         if (d < minDist) {
           minDist = d;
@@ -199,7 +199,7 @@
       for (let i = 0; i < maxJumps; i++) {
         let best = null;
         let bestDist = maxDist;
-        enemies.forEach(en => {
+        [...enemies,...(boss?[boss]:[])].forEach(en => {
           if (!visited.includes(en)) {
             const d = Math.hypot(en.x - currentOrigin.x, en.y - currentOrigin.y);
             if (d < bestDist) {

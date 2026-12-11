@@ -70,7 +70,7 @@
       const rankInfo = HERO_RANKS[hData.rank] || HERO_RANKS[0];
       
       document.getElementById('menuHeroName').innerText = hero.name.toUpperCase();
-      document.getElementById('menuHeroIcon').innerText = hero.icon;
+      gyHeroImage(document.getElementById('menuHeroIcon'),hero);
       const rankBadge = document.getElementById('menuHeroRank');
       rankBadge.innerText = currentLang === 'pl' ? rankInfo.namePl : rankInfo.name;
       rankBadge.style.color = rankInfo.color;

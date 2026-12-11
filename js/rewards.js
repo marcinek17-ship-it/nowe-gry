@@ -2,6 +2,8 @@
        LEVEL 1 REWARDS: SHARDS 🔮, PUZZLES 🧩 & GOLD 🪙
        ========================================================================== */
     function handleGameOver(isVictory) {
+      if(gy.finished)return;
+      gy.finished=true;
       currentState = STATE.GAMEOVER;
       setGlobalTopBarVisible(false);
 
@@ -9,22 +11,15 @@
       const survivalTime = player.survivalTimer;
       const progressRatio = Math.min(1.0, survivalTime / targetDuration);
 
-      let gainedShards = 0;
-      let gainedPuzzles = 0;
-      let bonusGold = isVictory ? 500 : 0;
-
-      if (isVictory) {
-        gainedShards = 80;
-        gainedPuzzles = 3;
-      } else {
-        gainedShards = Math.floor(15 + progressRatio * (40 - 15));
-        gainedPuzzles = survivalTime >= 150 ? 1 : 0;
-      }
+      const reached=survivalTime>=GRAVEYARD.duration;
+      const gainedShards=isVictory?100:reached?65:Math.floor(progressRatio*60);
+      const gainedPuzzles=isVictory?6:reached?4:survivalTime>=240?3:survivalTime>=180?2:survivalTime>=120?1:0;
+      const bonusGold=isVictory?500:reached?100:0;
 
       const totalGoldGained = player.goldRun + bonusGold;
       metaSave.gold += totalGoldGained;
 
-      const activeH = metaSave.heroes[metaSave.activeHeroId];
+      const activeH = metaSave.heroes[GRAVEYARD.hero];
       activeH.shards += gainedShards;
       activeH.puzzles = (activeH.puzzles || 0) + gainedPuzzles;
 

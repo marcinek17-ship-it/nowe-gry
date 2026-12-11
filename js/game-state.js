@@ -140,21 +140,13 @@
       vacuumActiveTimer = 0;
       eliteTimer = 0;
 
-      initTombstones();
+      gyReset();
+      spawnTimer=0;
+      for(const k of Object.keys(spellTimers))spellTimers[k]=0;
+      document.getElementById('hudBossBar').classList.add('hidden');
+      document.getElementById('bossPhaseText').innerText=gyText('Faza 1','Phase 1');
 
-      const initialPackSize = 16;
-      for (let i = 0; i < initialPackSize; i++) {
-        const ang = (i / initialPackSize) * Math.PI * 2;
-        const dist = 320 + Math.random() * 180;
-        const type = i % 2 === 0 ? 'ghoul' : 'skeleton';
-        enemies.push({
-          x: player.x + Math.cos(ang) * dist,
-          y: player.y + Math.sin(ang) * dist,
-          type: type,
-          hp: 36, maxHp: 36, dmg: 12, speed: 82, radius: 18, xp: 4,
-          isElite: false, hitFlash: 0, animTime: Math.random() * 10
-        });
-      }
+      for(let i=0;i<10;i++){const a=i*Math.PI*2/10;gySpawn(i%2?'skeleton':'ghoul',Math.cos(a)*400,Math.sin(a)*400);}
 
       updateHUD();
       renderSpellsDock();
@@ -193,7 +185,7 @@
         killsLabel.className = 'font-mono font-bold text-amber-300 text-xs sm:text-sm animate-pulse';
       } else {
         killsIcon.innerText = '💀';
-        killsLabel.innerText = `${player.kills} / 500`;
+        killsLabel.innerText = String(player.kills);
         killsLabel.className = 'font-mono font-bold text-purple-200 text-xs sm:text-sm';
       }
     }
