@@ -29,10 +29,83 @@ function gyDrawGround(){
  ctx.restore();
  ctx.save();ctx.beginPath();ctx.arc(0,0,325,0,Math.PI*2);ctx.clip();ctx.fillStyle=gyPattern('moss')||'#39373d';ctx.fillRect(-325,-325,650,650);ctx.restore();
  const ritual=gyReady('ritual');if(ritual)ctx.drawImage(ritual,-150,-150,300,300);
- ctx.save();ctx.strokeStyle='#26232d';ctx.lineWidth=112;ctx.strokeRect(-h+56,-h+56,2*h-112,2*h-112);
- ctx.strokeStyle='#59535b';ctx.lineWidth=10;ctx.strokeRect(-h+107,-h+107,2*h-214,2*h-214);
- ctx.strokeStyle='#35313c';ctx.lineWidth=5;ctx.strokeRect(-h+117,-h+117,2*h-234,2*h-234);ctx.restore();
+ // A continuous stone footing, entirely on the textured map.
+ const edge=h-GY_FENCE.inset;
+ ctx.save();ctx.lineJoin='miter';ctx.strokeStyle='rgba(12,10,16,.48)';ctx.lineWidth=GY_FENCE.baseHalf*2+10;ctx.strokeRect(-edge,-edge,edge*2,edge*2);
+ ctx.strokeStyle=gyPattern('cracked')||'#48434c';ctx.lineWidth=GY_FENCE.baseHalf*2;ctx.strokeRect(-edge,-edge,edge*2,edge*2);
+ ctx.strokeStyle='rgba(128,115,132,.36)';ctx.lineWidth=3;ctx.strokeRect(-edge+GY_FENCE.baseHalf,-edge+GY_FENCE.baseHalf,(edge-GY_FENCE.baseHalf)*2,(edge-GY_FENCE.baseHalf)*2);ctx.restore();
 }
+
+// Continuous gothic enclosure. Render only visible spans; all four sides share the same posts,
+// coping and wrought-iron rails. Top and bottom corners are exact shared endpoints.
+function gyFenceSegments(){
+ const edge=GRAVEYARD.half-GY_FENCE.inset,n=Math.ceil(edge*2/GY_FENCE.span),step=edge*2/n,out=[];
+ for(let i=0;i<n;i++){
+  const u=-edge+i*step,v=i===n-1?edge:-edge+(i+1)*step;
+  out.push({ax:u,ay:-edge,bx:v,by:-edge,side:'north'},
+   {ax:u,ay:edge,bx:v,by:edge,side:'south'},
+   {ax:-edge,ay:u,bx:-edge,by:v,side:'west'},
+   {ax:edge,ay:u,bx:edge,by:v,side:'east'});
+ }
+ return out;
+}
+let gyFenceCache=null;
+function gyDrawFence(){
+ const c=gyCamera(),H=GY_FENCE.height,segments=gyFenceCache||(gyFenceCache=gyFenceSegments());
+ function line(x1,y1,x2,y2,color,width){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ function quad(points,fill){
+  ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.fill();
+ }
+ function pillar(x,y,side){
+  const w=26,hh=H+8,shift=side==='west'?-8:side==='east'?8:7;
+  ctx.fillStyle='#25232b';ctx.fillRect(x-w/2-3,y-10,w+6,16);
+  quad([[x-w/2,y],[x+w/2,y],[x+w/2,y-hh],[x-w/2,y-hh]],'#49444f');
+  quad([[x+w/2,y],[x+w/2+shift,y-7],[x+w/2+shift,y-hh-7],[x+w/2,y-hh]],'#302d38');
+  ctx.save();ctx.globalAlpha=.27;ctx.fillStyle=gyPattern('cracked')||'#77717c';ctx.fillRect(x-w/2,y-hh,w,hh);ctx.restore();
+  for(let i=1;i<4;i++)line(x-w/2,y-i*16,x+w/2,y-i*16,'#292632',1.5);
+  line(x-w/2+3,y-5,x-w/2+3,y-hh+4,'#69636d',2);
+  quad([[x-18,y-hh],[x+18,y-hh],[x+14,y-hh-8],[x-14,y-hh-8]],'#68616c');
+  quad([[x-14,y-hh-8],[x+14,y-hh-8],[x,y-hh-22]],'#514a5a');
+  line(x,y-hh-21,x-11,y-hh-9,'#817585',1.4);
+ }
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const visible=segments.filter(s=>Math.max(s.ax,s.bx)>=c.left-110&&Math.min(s.ax,s.bx)<=c.left+c.w+110&&Math.max(s.ay,s.by)>=c.top-110&&Math.min(s.ay,s.by)<=c.top+c.h+130);
+ // Sort by ground depth: south rail is drawn over its supporting stones.
+ visible.sort((p,q)=>Math.max(p.ay,p.by)-Math.max(q.ay,q.by));
+ const posts=new Map();
+ for(const s of visible){
+  const {ax,ay,bx,by,side}=s,dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy),isSide=side==='west'||side==='east';
+  const sx=isSide?(side==='west'?-9:9):0;
+  // Broad plinth and capped low stone wall. Dark side face gives the ironwork depth.
+  line(ax,ay-3,bx,by-3,'#211e28',26);
+  line(ax,ay-10,bx,by-10,'#4c4651',22);
+  line(ax,ay-17,bx,by-17,'#706876',7);
+  const n=Math.max(2,Math.round(len/25));
+  for(let i=1;i<n;i++){
+   const t=i/n,x=ax+dx*t,y=ay+dy*t;
+   if(isSide)line(x-8,y-10,x+8,y-10,'#322e38',1.4);
+   else line(x,y-5,x,y-19,'#322e38',1.4);
+  }
+  // Two continuous rails with spear-tipped bars, including the side projections.
+  for(const height of [25,49]){
+   line(ax+sx,ay-height,bx+sx,by-height,'#201e29',6);
+   line(ax+sx,ay-height-1,bx+sx,by-height-1,'#716674',2);
+  }
+  const bars=Math.max(4,Math.round(len/24));
+  for(let i=1;i<bars;i++){
+   const t=i/bars,x=ax+dx*t+sx,y=ay+dy*t;
+   line(x,y-16,x,y-H,'#26232f',4);
+   line(x-1,y-18,x-1,y-H+1,'#86778a',1.15);
+   quad([[x-4,y-H+2],[x,y-H-8],[x+4,y-H+2],[x,y-H+5]],'#706573');
+  }
+  for(const [x,y] of [[ax,ay],[bx,by]])posts.set(x+':'+y,{x,y,side});
+ }
+ for(const p of [...posts.values()].sort((p,q)=>p.y-q.y))pillar(p.x,p.y,p.side);
+ ctx.restore();
+}
+
 function gyDrawHazards(){
  for(const h of gy.hazards){if(!gyVisible(h.x,h.y))continue;ctx.save();ctx.fillStyle=h.delay>0?'rgba(234,95,145,.13)':'rgba(139,55,195,.26)';ctx.strokeStyle=h.delay>0?'#f787b0':'#b367eb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
  if(boss&&boss.dashWarn>0){ctx.save();ctx.strokeStyle='rgba(239,95,120,.7)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(boss.x,boss.y);ctx.lineTo(boss.x+boss.dashVx*.65,boss.y+boss.dashVy*.65);ctx.stroke();ctx.restore();}

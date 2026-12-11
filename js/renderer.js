@@ -71,6 +71,7 @@
         ctx.fillText(ft.text, ft.x, ft.y);
       });
 
+      gyDrawFence();
       ctx.restore();
       gyDrawTeleportOverlay();
 

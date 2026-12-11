@@ -8,7 +8,7 @@ const GY_ENEMIES={
 };
 const gyText=(pl,en)=>currentLang==='pl'?pl:en;
 // Match the inner face of the stone perimeter, leaving room for the character radius.
-const GY_WALL_MARGIN=128;
+const GY_WALL_MARGIN=GY_FENCE.inset+GY_FENCE.baseHalf+GY_FENCE.clearance;
 const gyClamp=v=>Math.max(-GRAVEYARD.half+GY_WALL_MARGIN,Math.min(GRAVEYARD.half-GY_WALL_MARGIN,v));
 function gySpawn(type,x,y,elite=false){
  const [base,dmg,speed,radius,xp]=GY_ENEMIES[type],hp=Math.round(base*(elite?1:1+Math.min(1.3,player.survivalTimer/260)));
