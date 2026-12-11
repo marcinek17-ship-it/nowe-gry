@@ -1,0 +1,3 @@
+Skopiuj folder assets do katalogu gry Soul Weaver (obok index.html).
+Zatwierdzone grafiki z etapów 1–4, przycięte i zoptymalizowane do WebP.
+Uwaga: niektóre klatki ruchu są wersją wstępną; nietoperz i ogar pozostają proceduralne.
