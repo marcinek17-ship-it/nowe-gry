@@ -15,6 +15,7 @@
       ctx.translate(-left,-top);
 
       gyDrawGround();
+      for(const o of [...gy.decor,...gy.objects,...gy.portals,...tombstones])gyGroundObject(o);
       gyDrawHazards();
       gy.decor.filter(o=>o.ground).forEach(o=>gyDrawObject(o));
       const worldObjects=[...gy.decor.filter(o=>!o.ground).map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...gy.portals.map(o=>({y:o.y,draw:()=>gyDrawPortal(o)})),...gy.objects.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...tombstones.map(t=>({y:t.y,draw:()=>gyDrawTomb(t)})),...enemies.map(e=>({y:e.y,draw:()=>gyDrawEnemy(e)})),{y:player.y,draw:()=>{if(!gyDrawHero(player))drawPlayer(player);}}];

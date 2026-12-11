@@ -13,7 +13,7 @@ const gyClamp=v=>Math.max(-GRAVEYARD.half+GY_WALL_MARGIN,Math.min(GRAVEYARD.half
 function gySpawn(type,x,y,elite=false){
  const [base,dmg,speed,radius,xp]=GY_ENEMIES[type],hp=Math.round(base*(elite?1:1+Math.min(1.3,player.survivalTimer/260)));
  const e={type,x:gyClamp(x),y:gyClamp(y),hp,maxHp:hp,dmg,speed,radius,xp,isElite:elite,hitFlash:0,animTime:Math.random()*5,specialTimer:2+Math.random()*3,shootCooldown:1.5+Math.random()};
- enemies.push(e);return e;
+ const p=gyFreePoint(e.x,e.y,gyActorRadius(e));e.x=p.x;e.y=p.y;enemies.push(e);return e;
 }
 function gyPool(t){
  if(t<30)return ['ghoul','ghoul','skeleton'];
@@ -36,7 +36,7 @@ function gyOffscreen(){
 function gyReset(){
  const l=gyLayout();
  Object.assign(gy,{objects:l.objects,decor:l.decor,portals:l.portals,hazards:[],milestones:new Set(),power:0,guard:0,finished:false,teleport:{active:false,cooldown:0,fx:0}});
- tombstones=l.graves;
+ tombstones=l.graves;gyBuildFootprints();
 }
 function gyDamage(dmg){
  if(currentState!==STATE.PLAYING||player.invulnTimer>0)return;
@@ -91,13 +91,13 @@ function gyUpdate(dt){
   if(o.used){o.openAge=(o.openAge||0)+dt;continue;}
   if(o.pending){if(o.group.every(e=>e.hp<=0||!enemies.includes(e))){o.pending=false;o.ready=true;}continue;}
   if(gy.teleport.active)continue;
-  if(Math.hypot(o.x-player.x,o.y-player.y)>46)continue;
+  if(!gyCanInteract(o))continue;
   if(!o.ready&&(o.type==='cursed-chest'||o.type==='seal')){
    o.pending=true;o.group=[];const n=o.type==='seal'?7:5;
    for(let i=0;i<n;i++){const a=i*2*Math.PI/n;o.group.push(gySpawn(i%3===0?'skeleton':'ghoul',o.x+Math.cos(a)*110,o.y+Math.sin(a)*110));}
    showToast(gyText('Pokonaj strażników!','Defeat the guardians!'));continue;
   }
-  o.used=true;o.openAge=0;gyReward(o);if(currentState!==STATE.PLAYING)return;
+  o.used=true;o.openAge=0;gyNavVersion++;gyReward(o);if(currentState!==STATE.PLAYING)return;
  }
  for(let i=gy.hazards.length-1;i>=0;i--){
   const h=gy.hazards[i];if(h.delay>0){h.delay-=dt;continue;}h.active-=dt;
@@ -116,7 +116,7 @@ function gySpecial(en,dt,d){
   if(en.type!=='necromancer')gyHazard(player.x,player.y,80,1.2,2.4,12);
  }
 }
-function gyDefeated(en){if(['guardian','priestess'].includes(en.type))gy.objects.push({x:en.x,y:en.y,type:'elite-chest',used:false});}
+function gyDefeated(en){if(['guardian','priestess'].includes(en.type)){const p=gyFreePoint(en.x,en.y,44),o={...p,type:'elite-chest',used:false};gy.objects.push(o);gyAddFoot(o);}}
 function gyBoss(dt){
  if(!boss)return;
  boss.animTime+=dt*3;boss.attackTimer+=dt;boss.dashTimer+=dt;
@@ -127,9 +127,9 @@ function gyBoss(dt){
  }
  let dx=player.x-boss.x,dy=player.y-boss.y,d=Math.hypot(dx,dy)||1;
  if(boss.dashWarn>0){boss.dashWarn-=dt;if(boss.dashWarn<=0){boss.isDashing=true;boss.dashDuration=.65;}}
- else if(boss.isDashing){boss.x+=boss.dashVx*dt;boss.y+=boss.dashVy*dt;boss.dashDuration-=dt;if(boss.dashDuration<=0)boss.isDashing=false;}
+ else if(boss.isDashing){gyMoveActor(boss,boss.dashVx*dt,boss.dashVy*dt);boss.dashDuration-=dt;if(boss.dashDuration<=0)boss.isDashing=false;}
  else{
-  if(d>90){boss.x+=dx/d*(78+phase*12)*dt;boss.y+=dy/d*(78+phase*12)*dt;}
+  if(d>90)gyChase(boss,dx,dy,(78+phase*12)*dt);
   if(boss.dashTimer>=7-phase*.7&&d<430){boss.dashTimer=0;boss.dashWarn=.8;boss.dashVx=dx/d*340;boss.dashVy=dy/d*340;}
  }
  if(boss.attackTimer>=4-phase*.6){boss.attackTimer=0;const ang=Math.atan2(dy,dx),n=5+phase*2;

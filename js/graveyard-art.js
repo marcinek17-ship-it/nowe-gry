@@ -9,12 +9,24 @@ function gySprite(n,x,y,h,flip=false,alpha=1){
 }
 function gyVisible(x,y,p=220){const c=gyCamera();return x>=c.left-p&&x<=c.left+c.w+p&&y>=c.top-p&&y<=c.top+c.h+p;}
 const gyPatterns=new Map();
-function gyPattern(n){const im=gyReady(n);if(!im)return null;if(!gyPatterns.has(n))gyPatterns.set(n,ctx.createPattern(im,'repeat'));return gyPatterns.get(n);}
+function gyPattern(n){
+ const im=gyReady(n);if(!im)return null;
+ if(!gyPatterns.has(n)){
+  // Mirror the tile across seams, using smaller stones than the original 384px texture.
+  const s=n==='path'?176:256,buf=document.createElement('canvas');buf.width=buf.height=s*2;
+  const b=buf.getContext('2d');
+  if(b){for(let yy=0;yy<2;yy++)for(let xx=0;xx<2;xx++){
+    b.save();b.translate(xx*s+(xx?s:0),yy*s+(yy?s:0));b.scale(xx?-1:1,yy?-1:1);b.drawImage(im,0,0,s,s);b.restore();
+  }gyPatterns.set(n,ctx.createPattern(buf,'repeat'));}
+  else gyPatterns.set(n,ctx.createPattern(im,'repeat'));
+ }
+ return gyPatterns.get(n);
+}
 function gyDrawGround(){
  const c=gyCamera(),h=GRAVEYARD.half,s=256,sx=Math.floor(c.left/s),sy=Math.floor(c.top/s);
  ctx.fillStyle='#24212a';ctx.fillRect(c.left-8,c.top-8,c.w+16,c.h+16);
- const soil=gyReady('soil');
- if(soil)for(let y=sy;y<=Math.ceil((c.top+c.h)/s);y++)for(let x=sx;x<=Math.ceil((c.left+c.w)/s);x++)ctx.drawImage(soil,x*s,y*s,s+1,s+1);
+ const soil=gyPattern('soil');
+ if(soil){ctx.fillStyle=soil;ctx.fillRect(c.left-12,c.top-12,c.w+24,c.h+24);}
  // Broad regional accents, never the old random texture checkerboard.
  const regions=[[-1810,100,900,1080,'moss'],[0,-1670,1000,790,'cracked'],[1740,-1050,780,800,'moss'],[0,1630,1450,700,'grass'],[-1680,-1520,640,630,'cracked'],[1680,1520,620,600,'cracked']];
  for(const [x,y,rx,ry,name] of regions){
@@ -22,12 +34,15 @@ function gyDrawGround(){
   const pattern=gyPattern(name);if(!pattern)continue;
   for(let i=0;i<5;i++){const k=1-i*.11;ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx*k,ry*k,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.065;ctx.fillStyle=pattern;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);ctx.restore();}
  }
- function trace(points){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);}
- ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- for(const points of GY_PATHS){trace(points);ctx.lineWidth=160;ctx.strokeStyle='rgba(20,17,26,.42)';ctx.stroke();}
- for(const points of GY_PATHS){trace(points);ctx.lineWidth=116;ctx.strokeStyle=gyPattern('path')||'#46434b';ctx.globalAlpha=.88;ctx.stroke();}
+ // A single continuous path mask prevents dark intersection rectangles.
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+ for(const points of GY_PATHS){ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);}
+ ctx.strokeStyle=gyPattern('path')||'#46434b';
+ for(const [width,alpha] of [[144,.12],[132,.21],[120,.40],[108,.83]]){ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.stroke();}
  ctx.restore();
- ctx.save();ctx.beginPath();ctx.arc(0,0,325,0,Math.PI*2);ctx.clip();ctx.fillStyle=gyPattern('moss')||'#39373d';ctx.fillRect(-325,-325,650,650);ctx.restore();
+ // Feathered central stone clearing instead of a sharply cut circle.
+ const moss=gyPattern('moss')||'#39373d';
+ for(let i=0;i<6;i++){ctx.save();ctx.beginPath();ctx.arc(0,0,345-i*16,0,Math.PI*2);ctx.clip();ctx.fillStyle=moss;ctx.globalAlpha=.16;ctx.fillRect(-350,-350,700,700);ctx.restore();}
  const ritual=gyReady('ritual');if(ritual)ctx.drawImage(ritual,-150,-150,300,300);
  // A continuous stone footing, entirely on the textured map.
  const edge=h-GY_FENCE.inset;
@@ -110,12 +125,29 @@ function gyDrawHazards(){
  for(const h of gy.hazards){if(!gyVisible(h.x,h.y))continue;ctx.save();ctx.fillStyle=h.delay>0?'rgba(234,95,145,.13)':'rgba(139,55,195,.26)';ctx.strokeStyle=h.delay>0?'#f787b0':'#b367eb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
  if(boss&&boss.dashWarn>0){ctx.save();ctx.strokeStyle='rgba(239,95,120,.7)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(boss.x,boss.y);ctx.lineTo(boss.x+boss.dashVx*.65,boss.y+boss.dashVy*.65);ctx.stroke();ctx.restore();}
 }
+
+function gyGroundObject(o){
+ if(!gyVisible(o.x,o.y,260))return;
+ if(o.used&&o.type.includes('chest')&&(o.openAge||0)>.42)return;
+ const b=gyFootprint(o);if(!b)return;
+ const rx=b.rx*1.5+13,ry=b.ry*1.45+12;
+ ctx.save();ctx.translate(b.x,b.y+3);ctx.scale(rx,ry);
+ const shadow=ctx.createRadialGradient(0,0,.12,0,0,1);
+ shadow.addColorStop(0,'rgba(11,9,15,.53)');shadow.addColorStop(.58,'rgba(13,11,17,.32)');shadow.addColorStop(1,'rgba(15,13,19,0)');
+ ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ // Irregular soil around stone bases and wooden roots, with texture rather than a UI halo.
+ const name=o.type==='tree'||o.type==='stump'?'moss':'cracked',pattern=gyPattern(name);
+ if(pattern){
+  for(let i=0;i<3;i++){const k=1-i*.17;ctx.save();ctx.beginPath();ctx.ellipse(b.x,b.y+1,(rx+9)*k,(ry+5)*k,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.065;ctx.fillStyle=pattern;ctx.fillRect(b.x-rx-14,b.y-ry-12,(rx+14)*2,(ry+12)*2);ctx.restore();}
+ }
+}
+
 function gyDrawObject(o){
  if(!gyVisible(o.x,o.y))return;
  const interactive=gy.objects.includes(o),shrine=['heal','power','guard','seal'].includes(o.type);
  if(o.used&&!shrine&&(o.openAge||0)>.42)return;
  const age=o.openAge||0,fade=o.used?(shrine?.47:Math.max(0,1-age/.42)):1;
- const h=o.height||(['crypt','angel','tree'].includes(o.type)?150:['fence','sarcophagus','stump','thorn','tainted'].includes(o.type)?85:62);
+ const h=gyHeight(o);
  if(interactive&&!o.used){
   const near=Math.hypot(player.x-o.x,player.y-o.y)<155;
   if(near||o.pending||o.ready){ctx.save();ctx.shadowColor=o.pending?'#c084fc':'#e6c77e';ctx.shadowBlur=near?12:5;ctx.globalAlpha=.32;gySprite(o.type,o.x,o.y,h,!!o.flip);ctx.restore();}
@@ -150,7 +182,7 @@ function gyDrawTeleportOverlay(){
  if(a>0){ctx.save();ctx.fillStyle='rgba(156,91,224,'+a+')';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
  if(p.fx>0){const c=gyCamera(),x=(player.x-c.left)*c.scale,y=(player.y-c.top)*c.scale,r=(1-p.fx/.65)*100+20;ctx.save();const g=ctx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(219,181,255,'+(p.fx*.45)+')');g.addColorStop(1,'rgba(142,63,220,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();}
 }
-function gyDrawTomb(t){if(gyVisible(t.x,t.y)&&!gySprite(t.asset||'grave1',t.x,t.y,58))drawTombstone(t);}
+function gyDrawTomb(t){if(gyVisible(t.x,t.y)&&!gySprite(t.asset||'grave1',t.x,t.y,gyHeight(t)))drawTombstone(t);}
 function gyDrawEnemy(e){
  if(!gyVisible(e.x,e.y))return;
  const frame=Math.floor((e.animTime||0)*1.5)%2,n=['ghoul','skeleton','archer','wraith','gravedigger','necromancer'].includes(e.type)?e.type+'-'+frame:e.type;

@@ -25,6 +25,7 @@
         attackTimer: 0, dashTimer: 0, isDashing: false, dashVx: 0, dashVy: 0,
         animTime: 0, summonsDone: false, dashWarn:0
       };
+      const spawn=gyFreePoint(boss.x,boss.y,gyActorRadius(boss));boss.x=spawn.x;boss.y=spawn.y;
       document.getElementById('hudBossBar').classList.remove('hidden');
       sound.playBomb();
       screenShakeTime = 0.6;
@@ -78,7 +79,7 @@
         player.facing = dx > 0 ? 1 : -1;
       }
 
-      if(!gy.teleport.active){player.x += player.vx * dt;player.y += player.vy * dt;}else{player.vx=player.vy=0;}
+      if(!gy.teleport.active){const ox=player.x,oy=player.y;gyMoveActor(player,player.vx*dt,player.vy*dt);if(dt>0){player.vx=(player.x-ox)/dt;player.vy=(player.y-oy)/dt;}}else{player.vx=player.vy=0;}
       if (player.invulnTimer > 0) player.invulnTimer -= dt;
 
       gyUpdate(dt);
@@ -124,11 +125,9 @@
             const preferredDist = 240;
 
             if (edist > 0 && edist < 160) {
-              en.x -= (edx / edist) * en.speed * 0.9 * dt;
-              en.y -= (edy / edist) * en.speed * 0.9 * dt;
+              gyMoveActor(en,-edx/edist*en.speed*.9*dt,-edy/edist*en.speed*.9*dt);
             } else if (edist > preferredDist + 60) {
-              en.x += (edx / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
-              en.y += (edy / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
+              gyChase(en,edx,edy,en.speed*(en.chargeTime>0?2.5:1)*dt);
             }
 
             if (en.shootCooldown <= 0 && edist < 420) {
@@ -146,8 +145,7 @@
             }
           } else {
             if (edist > 0) {
-              en.x += (edx / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
-              en.y += (edy / edist) * en.speed * (en.chargeTime>0?2.5:1) * dt;
+              gyChase(en,edx,edy,en.speed*(en.chargeTime>0?2.5:1)*dt);
             }
           }
 
@@ -159,10 +157,8 @@
             const minDist = en.radius + en2.radius;
             if (sepDist > 0 && sepDist < minDist) {
               const push = (minDist - sepDist) * 0.25;
-              en.x += (sepDx / sepDist) * push;
-              en.y += (sepDy / sepDist) * push;
-              en2.x -= (sepDx / sepDist) * push;
-              en2.y -= (sepDy / sepDist) * push;
+              if(en.type!=='wraith'&&en.type!=='elite-wraith')gyMoveActor(en,sepDx/sepDist*push,sepDy/sepDist*push);
+              if(en2.type!=='wraith'&&en2.type!=='elite-wraith')gyMoveActor(en2,-sepDx/sepDist*push,-sepDy/sepDist*push);
             }
           }
 
@@ -207,8 +203,7 @@
             en.hitFlash = 0.12;
 
             const kAngle = Math.atan2(en.y - player.y, en.x - player.x);
-            en.x += Math.cos(kAngle) * (en.isElite ? 4 : 14);
-            en.y += Math.sin(kAngle) * (en.isElite ? 4 : 14);
+            gyMoveActor(en,Math.cos(kAngle)*(en.isElite?4:14),Math.sin(kAngle)*(en.isElite?4:14));
 
             spawnDamageNumber(en.x, en.y, p.dmg);
             sound.playHit();
@@ -257,6 +252,7 @@
           } else {
             drops.push({ x: tb.x, y: tb.y, type: 'gold', val: Math.floor(6 + Math.random() * 8) });
           }
+          gyRemoveFoot(tb);
           tombstones.splice(i, 1);
         }
       }
