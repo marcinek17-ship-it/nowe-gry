@@ -7,7 +7,9 @@ const GY_ENEMIES={
  guardian:[650,20,72,34,45],priestess:[1100,24,85,33,65],'elite-knight':[260,18,85,24,20],'elite-wraith':[220,16,100,24,20]
 };
 const gyText=(pl,en)=>currentLang==='pl'?pl:en;
-const gyClamp=v=>Math.max(-GRAVEYARD.half+24,Math.min(GRAVEYARD.half-24,v));
+// Match the inner face of the stone perimeter, leaving room for the character radius.
+const GY_WALL_MARGIN=128;
+const gyClamp=v=>Math.max(-GRAVEYARD.half+GY_WALL_MARGIN,Math.min(GRAVEYARD.half-GY_WALL_MARGIN,v));
 function gySpawn(type,x,y,elite=false){
  const [base,dmg,speed,radius,xp]=GY_ENEMIES[type],hp=Math.round(base*(elite?1:1+Math.min(1.3,player.survivalTimer/260)));
  const e={type,x:gyClamp(x),y:gyClamp(y),hp,maxHp:hp,dmg,speed,radius,xp,isElite:elite,hitFlash:0,animTime:Math.random()*5,specialTimer:2+Math.random()*3,shootCooldown:1.5+Math.random()};
@@ -23,7 +25,7 @@ function gyPool(t){
  return ['ghoul','skeleton','bat','archer','hound','wraith','gravedigger','necromancer'];
 }
 function gyOffscreen(){
- const c=gyCamera(),h=GRAVEYARD.half-24,options=[];
+ const c=gyCamera(),h=GRAVEYARD.half-GY_WALL_MARGIN,options=[];
  if(c.left-100>=-h)options.push(()=>({x:Math.max(-h,c.left-100-Math.random()*130),y:gyClamp(c.top+Math.random()*c.h)}));
  if(c.left+c.w+100<=h)options.push(()=>({x:Math.min(h,c.left+c.w+100+Math.random()*130),y:gyClamp(c.top+Math.random()*c.h)}));
  if(c.top-100>=-h)options.push(()=>({x:gyClamp(c.left+Math.random()*c.w),y:Math.max(-h,c.top-100-Math.random()*130)}));
