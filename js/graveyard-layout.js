@@ -1,6 +1,6 @@
 /* Authored Shadow Graveyard layout and world camera. */
 // Fence footprint and collision share these dimensions, not sprite extents.
-const GY_FENCE={inset:86,baseHalf:19,clearance:23,height:60,span:190};
+const GY_FENCE={inset:96,baseHalf:19,clearance:23,height:60,span:190};
 const GY_PATHS=[
  [[-2250,0],[2250,0]],[[0,-2250],[0,2250]],
  [[-1680,-1520],[-1680,-650],[-970,-650],[-970,0]],
