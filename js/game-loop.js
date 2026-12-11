@@ -73,17 +73,17 @@
       }
 
       if (gameSettings.aimMode === 'manual') {
-        player.facing = (mousePos.x >= canvas.width / 2) ? 1 : -1;
+        player.facing = gyScreenToWorld(mousePos.x,mousePos.y).x>=player.x?1:-1;
       } else if (dx !== 0) {
         player.facing = dx > 0 ? 1 : -1;
       }
 
-      player.x += player.vx * dt;
-      player.y += player.vy * dt;
+      if(!gy.teleport.active){player.x += player.vx * dt;player.y += player.vy * dt;}else{player.vx=player.vy=0;}
       if (player.invulnTimer > 0) player.invulnTimer -= dt;
 
       gyUpdate(dt);
       if(currentState!==STATE.PLAYING)return;
+      if(gy.teleport.active)return;
 
       spawnTimer += dt;
       const targetMaxMobs = boss ? 8 : Math.min(60, Math.floor(26 + (player.survivalTimer / 300) * 34));

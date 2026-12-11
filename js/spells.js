@@ -2,8 +2,7 @@
        ACTIVE SPELLS (RANGE-CHECKED BEFORE SHOOTING)
        ========================================================================== */
     function updateSpells(dt) {
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
+      const cursor=gyScreenToWorld(mousePos.x,mousePos.y);
 
       Object.keys(player.spells).forEach(key => {
         spellTimers[key] = (spellTimers[key] || 0) + dt;
@@ -41,7 +40,7 @@
         if (key === 'hellfire' && spellTimers[key] >= 2.8) {
           let target = null;
           if (gameSettings.aimMode === 'manual') {
-            target = { x: player.x + (mousePos.x - cx), y: player.y + (mousePos.y - cy) };
+            target = {x:cursor.x,y:cursor.y};
           } else {
             const nearEn = findNearestEnemyInRange(AUTO_ENGAGE_RANGE);
             if (nearEn) target = nearEn;
@@ -77,7 +76,7 @@
         if (key === 'plague' && spellTimers[key] >= 2.5) {
           let target = null;
           if (gameSettings.aimMode === 'manual') {
-            target = { x: player.x + (mousePos.x - cx), y: player.y + (mousePos.y - cy) };
+            target = {x:cursor.x,y:cursor.y};
           } else {
             target = findNearestEnemyInRange(AUTO_ENGAGE_RANGE) || findNearestTombstoneInRange(AUTO_ENGAGE_RANGE);
           }
@@ -107,8 +106,8 @@
         if (key === 'lightning' && spellTimers[key] >= 2.0) {
           let targetOrigin = player;
           if (gameSettings.aimMode === 'manual') {
-            const worldMx = player.x + (mousePos.x - cx);
-            const worldMy = player.y + (mousePos.y - cy);
+            const worldMx=cursor.x;
+            const worldMy=cursor.y;
             let closestToCursor = null;
             let minCDist = 280;
             [...enemies,...(boss?[boss]:[])].forEach(en => {

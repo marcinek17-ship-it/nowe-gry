@@ -1,6 +1,6 @@
 /* Cmentarz Cieni — level-specific configuration and mechanics. */
-const GRAVEYARD={id:1,hero:'cultist',duration:300,half:1700};
-const gy={objects:[],decor:[],hazards:[],milestones:new Set(),power:0,guard:0,finished:false};
+const GRAVEYARD={id:1,hero:'cultist',duration:300,half:2560};
+const gy={objects:[],decor:[],hazards:[],milestones:new Set(),power:0,guard:0,finished:false,portals:[],teleport:{active:false,cooldown:0,fx:0}};
 const GY_ENEMIES={
  ghoul:[30,8,82,16,4],skeleton:[45,12,88,17,5],bat:[18,6,145,13,3],archer:[35,10,80,16,5],
  hound:[40,14,112,17,5],wraith:[60,12,92,18,6],gravedigger:[130,22,55,23,9],necromancer:[90,15,66,20,8],
@@ -23,24 +23,18 @@ function gyPool(t){
  return ['ghoul','skeleton','bat','archer','hound','wraith','gravedigger','necromancer'];
 }
 function gyOffscreen(){
- const a=Math.random()*Math.PI*2,d=Math.hypot(canvas.width,canvas.height)/2+90+Math.random()*100;
- return {x:gyClamp(player.x+Math.cos(a)*d),y:gyClamp(player.y+Math.sin(a)*d)};
+ const c=gyCamera(),h=GRAVEYARD.half-24,options=[];
+ if(c.left-100>=-h)options.push(()=>({x:Math.max(-h,c.left-100-Math.random()*130),y:gyClamp(c.top+Math.random()*c.h)}));
+ if(c.left+c.w+100<=h)options.push(()=>({x:Math.min(h,c.left+c.w+100+Math.random()*130),y:gyClamp(c.top+Math.random()*c.h)}));
+ if(c.top-100>=-h)options.push(()=>({x:gyClamp(c.left+Math.random()*c.w),y:Math.max(-h,c.top-100-Math.random()*130)}));
+ if(c.top+c.h+100<=h)options.push(()=>({x:gyClamp(c.left+Math.random()*c.w),y:Math.min(h,c.top+c.h+100+Math.random()*130)}));
+ if(options.length)return options[Math.floor(Math.random()*options.length)]();
+ return [{x:-h,y:-h},{x:h,y:-h},{x:-h,y:h},{x:h,y:h}].sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y))[0];
 }
 function gyReset(){
- Object.assign(gy,{objects:[],decor:[],hazards:[],milestones:new Set(),power:0,guard:0,finished:false});
- const used=[];
- function loc(){
-  for(let i=0;i<200;i++){
-   const x=(Math.random()-.5)*2950,y=(Math.random()-.5)*2950;
-   if(Math.hypot(x,y)>190&&used.every(p=>Math.hypot(x-p.x,y-p.y)>90)){const p={x,y};used.push(p);return p;}
-  }
-  const a=used.length*2.39996,p={x:Math.cos(a)*1300,y:Math.sin(a)*1300};used.push(p);return p;
- }
- for(const [type,n] of [['chest',4],['cursed-chest',2],['rune-chest',1],['heal',2],['power',1],['guard',1],['seal',2]])
-  for(let i=0;i<n;i++)gy.objects.push({...loc(),type,used:false});
- for(const type of ['crypt','angel','sarcophagus','fence','tree','stump','thorn','roots','bones','candles','rocks','tainted'])
-  for(let i=0;i<(['crypt','angel','sarcophagus'].includes(type)?3:8);i++)gy.decor.push({...loc(),type});
- tombstones=[];for(let i=0;i<35;i++)tombstones.push({...loc(),hp:35,maxHp:35,radius:20,asset:['grave1','grave2','cross','urn'][i%4]});
+ const l=gyLayout();
+ Object.assign(gy,{objects:l.objects,decor:l.decor,portals:l.portals,hazards:[],milestones:new Set(),power:0,guard:0,finished:false,teleport:{active:false,cooldown:0,fx:0}});
+ tombstones=l.graves;
 }
 function gyDamage(dmg){
  if(currentState!==STATE.PLAYING||player.invulnTimer>0)return;
@@ -52,21 +46,26 @@ function gyDamage(dmg){
 }
 function gyHazard(x,y,r,delay,active,dmg,kind='ritual'){gy.hazards.push({x,y,r,delay,active,dmg,kind});}
 function gyReward(o){
- const roll=Math.random();
- if(o.type==='heal'){player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.3);sound.playHeal();}
- else if(o.type==='power')gy.power=20;
- else if(o.type==='guard')gy.guard=15;
- else if(o.type==='rune-chest'||o.type==='elite-chest'){player.xp+=o.type==='elite-chest'?25:40;player.goldRun+=25;checkLevelUp();}
- else if(roll<.35)player.goldRun+=18+Math.floor(Math.random()*13);
- else if(roll<.65){player.xp+=15;checkLevelUp();}
- else if(roll<.85)player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.2);
- else if(roll<.95)gy.power=12;
- else{vacuumActiveTimer=4;vacuumOrigin={x:player.x,y:player.y};}
- sound.playCoin();
+ const roll=Math.random();let message='';
+ if(o.type==='heal'){
+  const hp=player.hp;player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.3);
+  message='+'+Math.round(player.hp-hp)+' HP';sound.playHeal();
+ }else if(o.type==='power'){gy.power=20;message=gyText('+25% obrażeń · 20 s','+25% damage · 20 s');}
+ else if(o.type==='guard'){gy.guard=15;message=gyText('−40% otrzymywanych obrażeń · 15 s','−40% damage taken · 15 s');}
+ else if(o.ready||o.type==='rune-chest'||o.type==='elite-chest'){
+  const xp=o.type==='rune-chest'?40:25;player.xp+=xp;player.goldRun+=25;
+  message='+'+xp+' XP · +25 '+gyText('złota','gold');checkLevelUp();
+ }else if(roll<.35){const n=18+Math.floor(Math.random()*13);player.goldRun+=n;message='+'+n+' '+gyText('złota','gold');}
+ else if(roll<.65){player.xp+=15;message='+15 XP';checkLevelUp();}
+ else if(roll<.85){const hp=player.hp;player.hp=Math.min(player.maxHp,player.hp+player.maxHp*.2);message='+'+Math.round(player.hp-hp)+' HP';}
+ else if(roll<.95){gy.power=12;message=gyText('+25% obrażeń · 12 s','+25% damage · 12 s');}
+ else{vacuumActiveTimer=4;vacuumOrigin={x:player.x,y:player.y};message=gyText('Przyciąganie dusz · 4 s','Soul magnet · 4 s');}
+ sound.playCoin();spawnParticles(o.x,o.y,'#e8c879',12);spawnDamageNumber(o.x,o.y-20,message,'#f5d894');showToast(message);
 }
 function gyUpdate(dt){
  gy.power=Math.max(0,gy.power-dt);gy.guard=Math.max(0,gy.guard-dt);
  player.x=gyClamp(player.x);player.y=gyClamp(player.y);
+ gyTeleportUpdate(dt);
  const t=player.survivalTimer;
  for(const [at,type] of [[90,'guardian'],[210,'priestess']]){
   if(t>=at&&!gy.milestones.has(type)){
@@ -87,15 +86,16 @@ function gyUpdate(dt){
   }
  }
  for(const o of gy.objects){
-  if(o.used)continue;
-  if(o.pending){if(o.group.every(e=>e.hp<=0||!enemies.includes(e))){o.pending=false;o.type='elite-chest';}continue;}
+  if(o.used){o.openAge=(o.openAge||0)+dt;continue;}
+  if(o.pending){if(o.group.every(e=>e.hp<=0||!enemies.includes(e))){o.pending=false;o.ready=true;}continue;}
+  if(gy.teleport.active)continue;
   if(Math.hypot(o.x-player.x,o.y-player.y)>46)continue;
-  if(o.type==='cursed-chest'||o.type==='seal'){
+  if(!o.ready&&(o.type==='cursed-chest'||o.type==='seal')){
    o.pending=true;o.group=[];const n=o.type==='seal'?7:5;
    for(let i=0;i<n;i++){const a=i*2*Math.PI/n;o.group.push(gySpawn(i%3===0?'skeleton':'ghoul',o.x+Math.cos(a)*110,o.y+Math.sin(a)*110));}
    showToast(gyText('Pokonaj strażników!','Defeat the guardians!'));continue;
   }
-  o.used=true;gyReward(o);showToast(gyText('Nagroda cmentarza','Graveyard reward'));if(currentState!==STATE.PLAYING)return;
+  o.used=true;o.openAge=0;gyReward(o);if(currentState!==STATE.PLAYING)return;
  }
  for(let i=gy.hazards.length-1;i>=0;i--){
   const h=gy.hazards[i];if(h.delay>0){h.delay-=dt;continue;}h.active-=dt;

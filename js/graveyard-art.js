@@ -1,38 +1,81 @@
 /* Approved local WebP assets; procedural fallback when not installed. */
 const GY_ROOT='assets/graveyard/',gyImages={};
-const gyNames=['soil','cracked','grass','path','moss','ritual','grave1','grave2','cross','crypt','angel','sarcophagus','tree','stump','thorn','roots','fence','bones','candles','rocks','tainted','chest','cursed-chest','rune-chest','elite-chest','urn','heal','power','guard','seal','guardian','priestess','malakor','cultist','cultist-art','cultist-portrait','elite-knight','elite-wraith',...['ghoul','skeleton','archer','wraith','gravedigger','necromancer'].flatMap(n=>[n+'-0',n+'-1'])];
+const gyNames=['soil','cracked','grass','path','moss','ritual','grave1','grave2','cross','crypt','angel','sarcophagus','tree','stump','thorn','roots','fence','bones','candles','rocks','tainted','chest','cursed-chest','rune-chest','elite-chest','urn','heal','power','guard','seal','guardian','priestess','malakor','cultist','cultist-art','cultist-portrait','elite-knight','elite-wraith','altar','stone-circle','fountain','bone-ritual',...['ghoul','skeleton','archer','wraith','gravedigger','necromancer'].flatMap(n=>[n+'-0',n+'-1'])];
 if(typeof Image!=='undefined')for(const name of gyNames){const im=new Image();im.src=GY_ROOT+name+'.webp';gyImages[name]=im;}
 function gyReady(n){const im=gyImages[n];return im&&im.complete&&im.naturalWidth>0?im:null;}
 function gySprite(n,x,y,h,flip=false,alpha=1){
  const im=gyReady(n);if(!im)return false;const w=h*im.naturalWidth/im.naturalHeight;
  ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.globalAlpha*=alpha;ctx.drawImage(im,-w/2,-h+12,w,h);ctx.restore();return true;
 }
-function gyVisible(x,y,p=180){return Math.abs(x-player.x)<canvas.width/2+p&&Math.abs(y-player.y)<canvas.height/2+p;}
-function gyHash(x,y){const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);}
+function gyVisible(x,y,p=220){const c=gyCamera();return x>=c.left-p&&x<=c.left+c.w+p&&y>=c.top-p&&y<=c.top+c.h+p;}
+const gyPatterns=new Map();
+function gyPattern(n){const im=gyReady(n);if(!im)return null;if(!gyPatterns.has(n))gyPatterns.set(n,ctx.createPattern(im,'repeat'));return gyPatterns.get(n);}
 function gyDrawGround(){
- const size=256,h=GRAVEYARD.half,sx=Math.floor((player.x-canvas.width/2)/size),sy=Math.floor((player.y-canvas.height/2)/size);
- ctx.fillStyle='#100c17';ctx.fillRect(player.x-canvas.width/2-20,player.y-canvas.height/2-20,canvas.width+40,canvas.height+40);
- ctx.save();ctx.beginPath();ctx.rect(-h,-h,2*h,2*h);ctx.clip();
- for(let y=sy;y<=sy+Math.ceil(canvas.height/size)+1;y++)for(let x=sx;x<=sx+Math.ceil(canvas.width/size)+1;x++){
-  const px=x*size,py=y*size,n=gyHash(x,y),path=x===-1||x===0||y===-1||y===0;
-  const name=path?'path':n<.5?'soil':n<.72?'grass':n<.87?'cracked':'moss',im=gyReady(name);
-  if(im)ctx.drawImage(im,px,py,size+1,size+1);
-  else{ctx.fillStyle=path?'#29242d':n<.5?'#211c27':'#25212a';ctx.fillRect(px,py,size+1,size+1);}
+ const c=gyCamera(),h=GRAVEYARD.half,s=256,sx=Math.floor(c.left/s),sy=Math.floor(c.top/s);
+ ctx.fillStyle='#24212a';ctx.fillRect(c.left-8,c.top-8,c.w+16,c.h+16);
+ const soil=gyReady('soil');
+ if(soil)for(let y=sy;y<=Math.ceil((c.top+c.h)/s);y++)for(let x=sx;x<=Math.ceil((c.left+c.w)/s);x++)ctx.drawImage(soil,x*s,y*s,s+1,s+1);
+ // Broad regional accents, never the old random texture checkerboard.
+ const regions=[[-1810,100,900,1080,'moss'],[0,-1670,1000,790,'cracked'],[1740,-1050,780,800,'moss'],[0,1630,1450,700,'grass'],[-1680,-1520,640,630,'cracked'],[1680,1520,620,600,'cracked']];
+ for(const [x,y,rx,ry,name] of regions){
+  if(x+rx<c.left||x-rx>c.left+c.w||y+ry<c.top||y-ry>c.top+c.h)continue;
+  const pattern=gyPattern(name);if(!pattern)continue;
+  for(let i=0;i<5;i++){const k=1-i*.11;ctx.save();ctx.beginPath();ctx.ellipse(x,y,rx*k,ry*k,0,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.065;ctx.fillStyle=pattern;ctx.fillRect(x-rx,y-ry,rx*2,ry*2);ctx.restore();}
  }
- const ritual=gyReady('ritual');if(ritual)ctx.drawImage(ritual,-125,-125,250,250);
- ctx.restore();ctx.strokeStyle='#75608b';ctx.lineWidth=7;ctx.strokeRect(-h,-h,h*2,h*2);
+ function trace(points){ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);}
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+ for(const points of GY_PATHS){trace(points);ctx.lineWidth=160;ctx.strokeStyle='rgba(20,17,26,.42)';ctx.stroke();}
+ for(const points of GY_PATHS){trace(points);ctx.lineWidth=116;ctx.strokeStyle=gyPattern('path')||'#46434b';ctx.globalAlpha=.88;ctx.stroke();}
+ ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(0,0,325,0,Math.PI*2);ctx.clip();ctx.fillStyle=gyPattern('moss')||'#39373d';ctx.fillRect(-325,-325,650,650);ctx.restore();
+ const ritual=gyReady('ritual');if(ritual)ctx.drawImage(ritual,-150,-150,300,300);
+ ctx.save();ctx.strokeStyle='#26232d';ctx.lineWidth=112;ctx.strokeRect(-h+56,-h+56,2*h-112,2*h-112);
+ ctx.strokeStyle='#59535b';ctx.lineWidth=10;ctx.strokeRect(-h+107,-h+107,2*h-214,2*h-214);
+ ctx.strokeStyle='#35313c';ctx.lineWidth=5;ctx.strokeRect(-h+117,-h+117,2*h-234,2*h-234);ctx.restore();
 }
 function gyDrawHazards(){
  for(const h of gy.hazards){if(!gyVisible(h.x,h.y))continue;ctx.save();ctx.fillStyle=h.delay>0?'rgba(234,95,145,.13)':'rgba(139,55,195,.26)';ctx.strokeStyle=h.delay>0?'#f787b0':'#b367eb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(h.x,h.y,h.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
  if(boss&&boss.dashWarn>0){ctx.save();ctx.strokeStyle='rgba(239,95,120,.7)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(boss.x,boss.y);ctx.lineTo(boss.x+boss.dashVx*.65,boss.y+boss.dashVy*.65);ctx.stroke();ctx.restore();}
 }
 function gyDrawObject(o){
- if(o.used||!gyVisible(o.x,o.y))return;
- const h=['crypt','angel','tree'].includes(o.type)?150:['fence','sarcophagus','stump','thorn','tainted'].includes(o.type)?85:62;
- if(!gySprite(o.type,o.x,o.y,h,false,o.pending?.65:1)){
-  ctx.fillStyle=o.pending?'#c16bde':'#5a485e';ctx.beginPath();ctx.arc(o.x,o.y,18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0d7b6';ctx.font='20px serif';ctx.textAlign='center';ctx.fillText(({chest:'▣',heal:'✚',power:'✦',guard:'◈',seal:'◎'})[o.type]||'◇',o.x,o.y+5);
+ if(!gyVisible(o.x,o.y))return;
+ const interactive=gy.objects.includes(o),shrine=['heal','power','guard','seal'].includes(o.type);
+ if(o.used&&!shrine&&(o.openAge||0)>.42)return;
+ const age=o.openAge||0,fade=o.used?(shrine?.47:Math.max(0,1-age/.42)):1;
+ const h=o.height||(['crypt','angel','tree'].includes(o.type)?150:['fence','sarcophagus','stump','thorn','tainted'].includes(o.type)?85:62);
+ if(interactive&&!o.used){
+  const near=Math.hypot(player.x-o.x,player.y-o.y)<155;
+  if(near||o.pending||o.ready){ctx.save();ctx.shadowColor=o.pending?'#c084fc':'#e6c77e';ctx.shadowBlur=near?12:5;ctx.globalAlpha=.32;gySprite(o.type,o.x,o.y,h,!!o.flip);ctx.restore();}
  }
- if(gy.objects.includes(o)){ctx.save();ctx.strokeStyle=o.pending?'#f472b6':'rgba(222,185,100,.7)';ctx.beginPath();ctx.ellipse(o.x,o.y+9,25,11,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ if(!gySprite(o.type,o.x,o.y,h,!!o.flip,fade)){
+  ctx.save();ctx.globalAlpha=fade;ctx.fillStyle='#5a485e';ctx.fillRect(o.x-15,o.y-24,30,30);ctx.fillStyle='#f0d7b6';ctx.font='20px serif';ctx.textAlign='center';ctx.fillText(({chest:'▣',heal:'✚',power:'✦',guard:'◈',seal:'◎'})[o.type]||'◇',o.x,o.y);ctx.restore();
+ }
+ if(interactive&&!o.used&&Math.hypot(player.x-o.x,player.y-o.y)<140){
+  ctx.save();ctx.font='600 12px Inter, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const label=gyObjectLabel(o),w=ctx.measureText(label).width+16;
+  ctx.fillStyle='rgba(15,12,21,.88)';ctx.beginPath();ctx.roundRect(o.x-w/2,o.y+22,w,22,5);ctx.fill();
+  ctx.fillStyle=o.pending?'#e4b7f9':'#f1e2bb';ctx.fillText(label,o.x,o.y+33);ctx.restore();
+ }
+}
+function gyDrawPortal(o){
+ if(!gyVisible(o.x,o.y))return;
+ if(!gySprite('crypt',o.x,o.y,186))gyDrawObject({...o,height:186});
+ const t=player.animTime||0;
+ ctx.save();ctx.globalCompositeOperation='screen';
+ const x=o.x,y=o.enterY-24,r=47;
+ const glow=ctx.createRadialGradient(x,y,3,x,y,r);glow.addColorStop(0,'rgba(226,203,255,.55)');glow.addColorStop(.45,'rgba(158,82,238,.32)');glow.addColorStop(1,'rgba(120,58,200,0)');
+ ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r);
+ for(let i=0;i<7;i++){const a=i*2.399+t*.35,rr=13+i*3;ctx.fillStyle='rgba(215,187,255,.72)';ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr*.72,1.8,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+ if(Math.hypot(player.x-o.x,player.y-o.enterY)<155){
+  ctx.save();ctx.font='600 12px Inter, sans-serif';ctx.textAlign='center';ctx.fillStyle='#e5cfff';ctx.fillText('Teleport',o.x,o.enterY+25);ctx.restore();
+ }
+}
+function gyDrawTeleportOverlay(){
+ const p=gy.teleport;if(!p||(!p.active&&p.fx<=0))return;
+ const a=p.active?(p.elapsed<.23?p.elapsed/.23:Math.max(0,1-(p.elapsed-.23)/.25))*.76:0;
+ if(a>0){ctx.save();ctx.fillStyle='rgba(156,91,224,'+a+')';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+ if(p.fx>0){const c=gyCamera(),x=(player.x-c.left)*c.scale,y=(player.y-c.top)*c.scale,r=(1-p.fx/.65)*100+20;ctx.save();const g=ctx.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(219,181,255,'+(p.fx*.45)+')');g.addColorStop(1,'rgba(142,63,220,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();}
 }
 function gyDrawTomb(t){if(gyVisible(t.x,t.y)&&!gySprite(t.asset||'grave1',t.x,t.y,58))drawTombstone(t);}
 function gyDrawEnemy(e){

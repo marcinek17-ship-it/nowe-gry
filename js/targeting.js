@@ -2,13 +2,9 @@
        TARGETING LOGIC: DYNAMIC RANGE-BOUND AUTO-AIM & TOMBSTONE FALLBACK
        ========================================================================== */
     function getSpellAimTarget() {
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-
       if (gameSettings.aimMode === 'manual') {
-        const worldX = player.x + (mousePos.x - cx);
-        const worldY = player.y + (mousePos.y - cy);
-        const angle = Math.atan2(mousePos.y - cy, mousePos.x - cx);
+        const {x:worldX,y:worldY}=gyScreenToWorld(mousePos.x,mousePos.y);
+        const angle = Math.atan2(worldY-player.y, worldX-player.x);
         return { x: worldX, y: worldY, angle: angle, isManual: true, hasTarget: true };
       }
 

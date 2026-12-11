@@ -3,20 +3,21 @@
        ========================================================================== */
     function renderGame() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-
+      const camera=gyCamera();
       ctx.save();
-
-      if (screenShakeTime > 0 && gameSettings.screenShake) {
-        ctx.translate((Math.random() * 8 - 4), (Math.random() * 8 - 4));
+      let left=camera.left,top=camera.top;
+      if(screenShakeTime>0&&gameSettings.screenShake){
+        const h=GRAVEYARD.half;
+        left=Math.max(-h,Math.min(h-camera.w,left+Math.random()*8-4));
+        top=Math.max(-h,Math.min(h-camera.h,top+Math.random()*8-4));
       }
-
-      ctx.translate(cx - player.x, cy - player.y);
+      ctx.scale(camera.scale,camera.scale);
+      ctx.translate(-left,-top);
 
       gyDrawGround();
       gyDrawHazards();
-      const worldObjects=[...gy.decor.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...gy.objects.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...tombstones.map(t=>({y:t.y,draw:()=>gyDrawTomb(t)})),...enemies.map(e=>({y:e.y,draw:()=>gyDrawEnemy(e)}))];
+      gy.decor.filter(o=>o.ground).forEach(o=>gyDrawObject(o));
+      const worldObjects=[...gy.decor.filter(o=>!o.ground).map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...gy.portals.map(o=>({y:o.y,draw:()=>gyDrawPortal(o)})),...gy.objects.map(o=>({y:o.y,draw:()=>gyDrawObject(o)})),...tombstones.map(t=>({y:t.y,draw:()=>gyDrawTomb(t)})),...enemies.map(e=>({y:e.y,draw:()=>gyDrawEnemy(e)})),{y:player.y,draw:()=>{if(!gyDrawHero(player))drawPlayer(player);}}];
       if(boss)worldObjects.push({y:boss.y,draw:()=>gyDrawBoss(boss)});
       drops.forEach(d=>drawDropItem(d));
       worldObjects.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
@@ -57,8 +58,6 @@
         }
       }
 
-      if(!gyDrawHero(player))drawPlayer(player);
-
       particles.forEach(pt => {
         ctx.fillStyle = pt.color;
         ctx.beginPath();
@@ -73,6 +72,7 @@
       });
 
       ctx.restore();
+      gyDrawTeleportOverlay();
 
       if (currentState === STATE.PLAYING && gameSettings.aimMode === 'manual') {
         ctx.save();
