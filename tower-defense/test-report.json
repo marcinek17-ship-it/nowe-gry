@@ -1,0 +1,3092 @@
+{
+  "basicTests": {
+    "total": 202,
+    "passed": 202,
+    "failed": [],
+    "groups": {
+      "checks": {
+        "total": 9,
+        "passed": 9
+      },
+      "levels": {
+        "total": 30,
+        "passed": 30
+      },
+      "maps": {
+        "total": 33,
+        "passed": 33
+      },
+      "towers": {
+        "total": 20,
+        "passed": 20
+      },
+      "enemies": {
+        "total": 15,
+        "passed": 15
+      },
+      "bosses": {
+        "total": 6,
+        "passed": 6
+      },
+      "powers": {
+        "total": 8,
+        "passed": 8
+      },
+      "talents": {
+        "total": 6,
+        "passed": 6
+      },
+      "achievements": {
+        "total": 50,
+        "passed": 50
+      },
+      "storage": {
+        "total": 7,
+        "passed": 7
+      },
+      "mechanics": {
+        "total": 12,
+        "passed": 12
+      },
+      "localization": {
+        "total": 3,
+        "passed": 3
+      },
+      "endless": {
+        "total": 3,
+        "passed": 3
+      }
+    }
+  },
+  "syntax": [
+    {
+      "file": "data.js",
+      "pass": true
+    },
+    {
+      "file": "engine.js",
+      "pass": true
+    },
+    {
+      "file": "render.js",
+      "pass": true
+    },
+    {
+      "file": "app.js",
+      "pass": true
+    },
+    {
+      "file": "tests.js",
+      "pass": true
+    },
+    {
+      "file": "progression.js",
+      "pass": true
+    },
+    {
+      "file": "locales.js",
+      "pass": true
+    }
+  ],
+  "campaign": {
+    "trials": 90,
+    "wins": 84,
+    "levelsWithWin": 30,
+    "strategies": 3,
+    "talents": false,
+    "levels": [
+      {
+        "level": 1,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 5,
+        "averageSpent": 1006.6666666666666,
+        "details": [
+          {
+            "id": 1,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 5,
+            "time": 75,
+            "kills": 57,
+            "goldSpent": 995,
+            "types": {
+              "archer": 6,
+              "cannon": 2
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1495
+          },
+          {
+            "id": 1,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 5,
+            "time": 75,
+            "kills": 57,
+            "goldSpent": 995,
+            "types": {
+              "archer": 6,
+              "cannon": 2
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1495
+          },
+          {
+            "id": 1,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 5,
+            "time": 72,
+            "kills": 57,
+            "goldSpent": 1030,
+            "types": {
+              "cannon": 3,
+              "archer": 4
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1443
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 6,
+        "averageSpent": 1264,
+        "details": [
+          {
+            "id": 2,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 6,
+            "time": 87,
+            "kills": 78,
+            "goldSpent": 1259,
+            "types": {
+              "archer": 4,
+              "cannon": 2,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1735
+          },
+          {
+            "id": 2,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 6,
+            "time": 87,
+            "kills": 78,
+            "goldSpent": 1259,
+            "types": {
+              "archer": 4,
+              "cannon": 2,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1735
+          },
+          {
+            "id": 2,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 6,
+            "time": 84,
+            "kills": 78,
+            "goldSpent": 1274,
+            "types": {
+              "cannon": 1,
+              "archer": 5,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {},
+            "cause": "win",
+            "finite": true,
+            "steps": 1675
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 7,
+        "averageSpent": 1603,
+        "details": [
+          {
+            "id": 3,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 142,
+            "kills": 99,
+            "goldSpent": 1608,
+            "types": {
+              "archer": 3,
+              "cannon": 3,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2849
+          },
+          {
+            "id": 3,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 142,
+            "kills": 99,
+            "goldSpent": 1608,
+            "types": {
+              "archer": 3,
+              "cannon": 3,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2849
+          },
+          {
+            "id": 3,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 121,
+            "kills": 99,
+            "goldSpent": 1593,
+            "types": {
+              "cannon": 1,
+              "archer": 5,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2427
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 8,
+        "averageSpent": 2098,
+        "details": [
+          {
+            "id": 4,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 146,
+            "kills": 116,
+            "goldSpent": 2089,
+            "types": {
+              "archer": 3,
+              "cannon": 3,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2919
+          },
+          {
+            "id": 4,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 145,
+            "kills": 116,
+            "goldSpent": 2111,
+            "types": {
+              "archer": 3,
+              "cannon": 3,
+              "fire": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2891
+          },
+          {
+            "id": 4,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 148,
+            "kills": 116,
+            "goldSpent": 2094,
+            "types": {
+              "cannon": 2,
+              "archer": 5,
+              "fire": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 2962
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 8,
+        "averageSpent": 2487.3333333333335,
+        "details": [
+          {
+            "id": 5,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 238,
+            "kills": 139,
+            "goldSpent": 2480,
+            "types": {
+              "archer": 4,
+              "cannon": 2,
+              "ice": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4757
+          },
+          {
+            "id": 5,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 206,
+            "kills": 139,
+            "goldSpent": 2452,
+            "types": {
+              "archer": 3,
+              "cannon": 3,
+              "fire": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4118
+          },
+          {
+            "id": 5,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 188,
+            "kills": 139,
+            "goldSpent": 2530,
+            "types": {
+              "cannon": 3,
+              "archer": 5,
+              "fire": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3764
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 7,
+        "averageSpent": 1980,
+        "details": [
+          {
+            "id": 6,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 153,
+            "kills": 111,
+            "goldSpent": 2003,
+            "types": {
+              "archer": 3,
+              "crossbow": 3,
+              "cannon": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3050
+          },
+          {
+            "id": 6,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 152,
+            "kills": 111,
+            "goldSpent": 1960,
+            "types": {
+              "crossbow": 2,
+              "archer": 5,
+              "cannon": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3033
+          },
+          {
+            "id": 6,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 155,
+            "kills": 111,
+            "goldSpent": 1977,
+            "types": {
+              "cannon": 3,
+              "archer": 3,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3106
+          }
+        ]
+      },
+      {
+        "level": 7,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 9,
+        "averageSpent": 3073.6666666666665,
+        "details": [
+          {
+            "id": 7,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 238,
+            "kills": 161,
+            "goldSpent": 3070,
+            "types": {
+              "archer": 4,
+              "crossbow": 3,
+              "cannon": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4768
+          },
+          {
+            "id": 7,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 239,
+            "kills": 161,
+            "goldSpent": 3083,
+            "types": {
+              "crossbow": 3,
+              "archer": 5,
+              "cannon": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4783
+          },
+          {
+            "id": 7,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 232,
+            "kills": 161,
+            "goldSpent": 3068,
+            "types": {
+              "cannon": 4,
+              "archer": 3,
+              "crossbow": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4640
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 10,
+        "averageSpent": 3596.6666666666665,
+        "details": [
+          {
+            "id": 8,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 240,
+            "kills": 203,
+            "goldSpent": 3595,
+            "types": {
+              "archer": 6,
+              "crossbow": 2,
+              "cannon": 2
+            },
+            "specs": {
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4801
+          },
+          {
+            "id": 8,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 259,
+            "kills": 203,
+            "goldSpent": 3576,
+            "types": {
+              "crossbow": 4,
+              "archer": 4
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5186
+          },
+          {
+            "id": 8,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 193,
+            "kills": 203,
+            "goldSpent": 3619,
+            "types": {
+              "cannon": 3,
+              "archer": 5,
+              "lightning": 1
+            },
+            "specs": {
+              "cannonB": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3865
+          }
+        ]
+      },
+      {
+        "level": 9,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 11,
+        "averageSpent": 4212,
+        "details": [
+          {
+            "id": 9,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 11,
+            "time": 281,
+            "kills": 235,
+            "goldSpent": 4220,
+            "types": {
+              "archer": 6,
+              "crossbow": 2,
+              "cannon": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "crossbowA": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5618
+          },
+          {
+            "id": 9,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 11,
+            "time": 278,
+            "kills": 235,
+            "goldSpent": 4217,
+            "types": {
+              "crossbow": 3,
+              "archer": 6,
+              "lightning": 1
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5567
+          },
+          {
+            "id": 9,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 11,
+            "time": 238,
+            "kills": 235,
+            "goldSpent": 4199,
+            "types": {
+              "cannon": 3,
+              "archer": 6,
+              "lightning": 1
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4757
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 13,
+        "averageSpent": 5219.666666666667,
+        "details": [
+          {
+            "id": 10,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 13,
+            "time": 458,
+            "kills": 295,
+            "goldSpent": 5207,
+            "types": {
+              "archer": 5,
+              "crossbow": 2,
+              "cannon": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "crossbowA": 1,
+              "cannonB": 1,
+              "archerA": 1,
+              "cannonA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 11
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 9168
+          },
+          {
+            "id": 10,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 13,
+            "time": 465,
+            "kills": 295,
+            "goldSpent": 5232,
+            "types": {
+              "crossbow": 3,
+              "archer": 6,
+              "lightning": 1
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "archerB": 1,
+              "lightningB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 11
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 9299
+          },
+          {
+            "id": 10,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 13,
+            "time": 447,
+            "kills": 296,
+            "goldSpent": 5220,
+            "types": {
+              "cannon": 3,
+              "archer": 5,
+              "lightning": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "cannonB": 1,
+              "cannonA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 10
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8941
+          }
+        ]
+      },
+      {
+        "level": 11,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 19,
+        "averageStars": 2.6666666666666665,
+        "averageWave": 7,
+        "averageSpent": 2565,
+        "details": [
+          {
+            "id": 11,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 156,
+            "kills": 157,
+            "goldSpent": 2568,
+            "types": {
+              "archer": 4,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3123
+          },
+          {
+            "id": 11,
+            "strategy": 1,
+            "result": "win",
+            "life": 17,
+            "stars": 2,
+            "wave": 7,
+            "time": 166,
+            "kills": 154,
+            "goldSpent": 2556,
+            "types": {
+              "crossbow": 4,
+              "archer": 3,
+              "arcane": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3321
+          },
+          {
+            "id": 11,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 7,
+            "time": 150,
+            "kills": 157,
+            "goldSpent": 2571,
+            "types": {
+              "cannon": 3,
+              "archer": 3,
+              "lightning": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3009
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 16,
+        "averageStars": 2.3333333333333335,
+        "averageWave": 8,
+        "averageSpent": 3040,
+        "details": [
+          {
+            "id": 12,
+            "strategy": 0,
+            "result": "win",
+            "life": 10,
+            "stars": 2,
+            "wave": 8,
+            "time": 236,
+            "kills": 147,
+            "goldSpent": 2981,
+            "types": {
+              "archer": 4,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4719
+          },
+          {
+            "id": 12,
+            "strategy": 1,
+            "result": "win",
+            "life": 18,
+            "stars": 2,
+            "wave": 8,
+            "time": 203,
+            "kills": 151,
+            "goldSpent": 3062,
+            "types": {
+              "crossbow": 4,
+              "archer": 4,
+              "arcane": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4068
+          },
+          {
+            "id": 12,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 164,
+            "kills": 153,
+            "goldSpent": 3077,
+            "types": {
+              "cannon": 3,
+              "archer": 3,
+              "lightning": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 4,
+              "wrath": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3286
+          }
+        ]
+      },
+      {
+        "level": 13,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 16,
+        "averageStars": 2.3333333333333335,
+        "averageWave": 9,
+        "averageSpent": 3544.6666666666665,
+        "details": [
+          {
+            "id": 13,
+            "strategy": 0,
+            "result": "win",
+            "life": 15,
+            "stars": 2,
+            "wave": 9,
+            "time": 241,
+            "kills": 244,
+            "goldSpent": 3522,
+            "types": {
+              "archer": 5,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4827
+          },
+          {
+            "id": 13,
+            "strategy": 1,
+            "result": "win",
+            "life": 13,
+            "stars": 2,
+            "wave": 9,
+            "time": 241,
+            "kills": 242,
+            "goldSpent": 3493,
+            "types": {
+              "crossbow": 4,
+              "archer": 3,
+              "arcane": 1
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4819
+          },
+          {
+            "id": 13,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 198,
+            "kills": 249,
+            "goldSpent": 3619,
+            "types": {
+              "cannon": 3,
+              "archer": 3,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 4
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 3955
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 17,
+        "averageStars": 2.3333333333333335,
+        "averageWave": 8,
+        "averageSpent": 3177.3333333333335,
+        "details": [
+          {
+            "id": 14,
+            "strategy": 0,
+            "result": "win",
+            "life": 14,
+            "stars": 2,
+            "wave": 8,
+            "time": 255,
+            "kills": 223,
+            "goldSpent": 3174,
+            "types": {
+              "archer": 4,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5106
+          },
+          {
+            "id": 14,
+            "strategy": 1,
+            "result": "win",
+            "life": 17,
+            "stars": 2,
+            "wave": 8,
+            "time": 246,
+            "kills": 226,
+            "goldSpent": 3150,
+            "types": {
+              "crossbow": 3,
+              "archer": 4,
+              "arcane": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4921
+          },
+          {
+            "id": 14,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 8,
+            "time": 203,
+            "kills": 229,
+            "goldSpent": 3208,
+            "types": {
+              "cannon": 3,
+              "archer": 4,
+              "lightning": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4060
+          }
+        ]
+      },
+      {
+        "level": 15,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 10,
+        "averageSpent": 4379.666666666667,
+        "details": [
+          {
+            "id": 15,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 295,
+            "kills": 212,
+            "goldSpent": 4399,
+            "types": {
+              "archer": 4,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 7,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5906
+          },
+          {
+            "id": 15,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 271,
+            "kills": 212,
+            "goldSpent": 4356,
+            "types": {
+              "crossbow": 3,
+              "archer": 3,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5416
+          },
+          {
+            "id": 15,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 260,
+            "kills": 212,
+            "goldSpent": 4384,
+            "types": {
+              "cannon": 3,
+              "archer": 4,
+              "lightning": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "cannonB": 1,
+              "lightningB": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5190
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 9,
+        "averageSpent": 4057,
+        "details": [
+          {
+            "id": 16,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 219,
+            "kills": 191,
+            "goldSpent": 4042,
+            "types": {
+              "archer": 5,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4385
+          },
+          {
+            "id": 16,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 233,
+            "kills": 191,
+            "goldSpent": 4076,
+            "types": {
+              "crossbow": 3,
+              "archer": 3,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 6,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4661
+          },
+          {
+            "id": 16,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 211,
+            "kills": 191,
+            "goldSpent": 4053,
+            "types": {
+              "cannon": 2,
+              "archer": 5,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4222
+          }
+        ]
+      },
+      {
+        "level": 17,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 13.333333333333334,
+        "averageStars": 2,
+        "averageWave": 11,
+        "averageSpent": 4895.666666666667,
+        "details": [
+          {
+            "id": 17,
+            "strategy": 0,
+            "result": "win",
+            "life": 9,
+            "stars": 1,
+            "wave": 11,
+            "time": 349,
+            "kills": 337,
+            "goldSpent": 4822,
+            "types": {
+              "archer": 4,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "archerA": 1,
+              "crossbowB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6971
+          },
+          {
+            "id": 17,
+            "strategy": 1,
+            "result": "win",
+            "life": 11,
+            "stars": 2,
+            "wave": 11,
+            "time": 351,
+            "kills": 339,
+            "goldSpent": 4881,
+            "types": {
+              "crossbow": 3,
+              "archer": 4,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7010
+          },
+          {
+            "id": 17,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 11,
+            "time": 336,
+            "kills": 348,
+            "goldSpent": 4984,
+            "types": {
+              "cannon": 2,
+              "archer": 4,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6717
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 10,
+        "averageSpent": 4632,
+        "details": [
+          {
+            "id": 18,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 271,
+            "kills": 260,
+            "goldSpent": 4642,
+            "types": {
+              "archer": 5,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5422
+          },
+          {
+            "id": 18,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 277,
+            "kills": 260,
+            "goldSpent": 4596,
+            "types": {
+              "crossbow": 3,
+              "archer": 3,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 7,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5547
+          },
+          {
+            "id": 18,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 262,
+            "kills": 260,
+            "goldSpent": 4658,
+            "types": {
+              "cannon": 2,
+              "archer": 6,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1
+            },
+            "powers": {
+              "meteor": 5,
+              "blizzard": 6,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 5240
+          }
+        ]
+      },
+      {
+        "level": 19,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 12,
+        "averageSpent": 6340.666666666667,
+        "details": [
+          {
+            "id": 19,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 418,
+            "kills": 271,
+            "goldSpent": 6357,
+            "types": {
+              "archer": 7,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 10,
+              "wrath": 9
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8362
+          },
+          {
+            "id": 19,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 390,
+            "kills": 271,
+            "goldSpent": 6346,
+            "types": {
+              "crossbow": 3,
+              "archer": 6,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "crossbowA": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 9,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7799
+          },
+          {
+            "id": 19,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 369,
+            "kills": 271,
+            "goldSpent": 6319,
+            "types": {
+              "cannon": 2,
+              "archer": 7,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 9,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7377
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 14,
+        "averageSpent": 7679,
+        "details": [
+          {
+            "id": 20,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 14,
+            "time": 492,
+            "kills": 323,
+            "goldSpent": 7664,
+            "types": {
+              "archer": 4,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "archerA": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 9,
+              "blizzard": 11,
+              "wrath": 10
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 9838
+          },
+          {
+            "id": 20,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 14,
+            "time": 513,
+            "kills": 323,
+            "goldSpent": 7652,
+            "types": {
+              "crossbow": 2,
+              "archer": 7,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 9,
+              "blizzard": 12,
+              "wrath": 11
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 10268
+          },
+          {
+            "id": 20,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 14,
+            "time": 499,
+            "kills": 326,
+            "goldSpent": 7721,
+            "types": {
+              "cannon": 3,
+              "archer": 7,
+              "lightning": 3
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 9,
+              "blizzard": 12,
+              "wrath": 10
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 9982
+          }
+        ]
+      },
+      {
+        "level": 21,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 9,
+        "averageSpent": 3984.6666666666665,
+        "details": [
+          {
+            "id": 21,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 223,
+            "kills": 232,
+            "goldSpent": 3939,
+            "types": {
+              "archer": 3,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4462
+          },
+          {
+            "id": 21,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 223,
+            "kills": 232,
+            "goldSpent": 4022,
+            "types": {
+              "crossbow": 2,
+              "archer": 4,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4460
+          },
+          {
+            "id": 21,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 9,
+            "time": 213,
+            "kills": 232,
+            "goldSpent": 3993,
+            "types": {
+              "cannon": 2,
+              "archer": 6,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 5
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4256
+          }
+        ]
+      },
+      {
+        "level": 22,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 11.333333333333334,
+        "averageStars": 1.6666666666666667,
+        "averageWave": 10,
+        "averageSpent": 4829,
+        "details": [
+          {
+            "id": 22,
+            "strategy": 0,
+            "result": "win",
+            "life": 6,
+            "stars": 1,
+            "wave": 10,
+            "time": 323,
+            "kills": 248,
+            "goldSpent": 4767,
+            "types": {
+              "archer": 6,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6453
+          },
+          {
+            "id": 22,
+            "strategy": 1,
+            "result": "win",
+            "life": 8,
+            "stars": 1,
+            "wave": 10,
+            "time": 323,
+            "kills": 250,
+            "goldSpent": 4802,
+            "types": {
+              "crossbow": 2,
+              "archer": 5,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6456
+          },
+          {
+            "id": 22,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 300,
+            "kills": 260,
+            "goldSpent": 4918,
+            "types": {
+              "cannon": 2,
+              "archer": 7,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 7,
+              "wrath": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6007
+          }
+        ]
+      },
+      {
+        "level": 23,
+        "runs": 3,
+        "wins": 2,
+        "losses": 1,
+        "winPercent": 66.66666666666667,
+        "averageLife": 10,
+        "averageStars": 1.6666666666666667,
+        "averageWave": 9.666666666666666,
+        "averageSpent": 5060,
+        "details": [
+          {
+            "id": 23,
+            "strategy": 0,
+            "result": "win",
+            "life": 10,
+            "stars": 2,
+            "wave": 10,
+            "time": 303,
+            "kills": 256,
+            "goldSpent": 5024,
+            "types": {
+              "archer": 4,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "wrath": 7,
+              "blizzard": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6060
+          },
+          {
+            "id": 23,
+            "strategy": 1,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 9,
+            "time": 309,
+            "kills": 252,
+            "goldSpent": 4952,
+            "types": {
+              "crossbow": 2,
+              "archer": 6,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "wrath": 7,
+              "blizzard": 7
+            },
+            "cause": "lose",
+            "finite": true,
+            "steps": 6187
+          },
+          {
+            "id": 23,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 10,
+            "time": 234,
+            "kills": 260,
+            "goldSpent": 5204,
+            "types": {
+              "cannon": 2,
+              "archer": 4,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 4,
+              "wrath": 5,
+              "blizzard": 6
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 4688
+          }
+        ]
+      },
+      {
+        "level": 24,
+        "runs": 3,
+        "wins": 1,
+        "losses": 2,
+        "winPercent": 33.333333333333336,
+        "averageLife": 2.3333333333333335,
+        "averageStars": 0.3333333333333333,
+        "averageWave": 7.333333333333333,
+        "averageSpent": 3660.3333333333335,
+        "details": [
+          {
+            "id": 24,
+            "strategy": 0,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 5,
+            "time": 196,
+            "kills": 143,
+            "goldSpent": 2320,
+            "types": {
+              "archer": 4,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 4
+            },
+            "cause": "lose",
+            "finite": true,
+            "steps": 3916
+          },
+          {
+            "id": 24,
+            "strategy": 1,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 5,
+            "time": 198,
+            "kills": 141,
+            "goldSpent": 2293,
+            "types": {
+              "crossbow": 2,
+              "archer": 4,
+              "arcane": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 4,
+              "blizzard": 5,
+              "wrath": 4
+            },
+            "cause": "lose",
+            "finite": true,
+            "steps": 3956
+          },
+          {
+            "id": 24,
+            "strategy": 2,
+            "result": "win",
+            "life": 7,
+            "stars": 1,
+            "wave": 12,
+            "time": 330,
+            "kills": 380,
+            "goldSpent": 6368,
+            "types": {
+              "cannon": 3,
+              "archer": 5,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6591
+          }
+        ]
+      },
+      {
+        "level": 25,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 17,
+        "averageStars": 2.3333333333333335,
+        "averageWave": 11,
+        "averageSpent": 6322.333333333333,
+        "details": [
+          {
+            "id": 25,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 11,
+            "time": 446,
+            "kills": 287,
+            "goldSpent": 6369,
+            "types": {
+              "archer": 6,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 10,
+              "wrath": 9
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8912
+          },
+          {
+            "id": 25,
+            "strategy": 1,
+            "result": "win",
+            "life": 16,
+            "stars": 2,
+            "wave": 11,
+            "time": 462,
+            "kills": 283,
+            "goldSpent": 6272,
+            "types": {
+              "crossbow": 2,
+              "archer": 6,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 11,
+              "wrath": 10
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 9234
+          },
+          {
+            "id": 25,
+            "strategy": 2,
+            "result": "win",
+            "life": 15,
+            "stars": 2,
+            "wave": 11,
+            "time": 441,
+            "kills": 286,
+            "goldSpent": 6326,
+            "types": {
+              "cannon": 2,
+              "archer": 7,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 10,
+              "wrath": 9
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8821
+          }
+        ]
+      },
+      {
+        "level": 26,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 20,
+        "averageStars": 3,
+        "averageWave": 12,
+        "averageSpent": 6660.666666666667,
+        "details": [
+          {
+            "id": 26,
+            "strategy": 0,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 330,
+            "kills": 363,
+            "goldSpent": 6654,
+            "types": {
+              "archer": 7,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6605
+          },
+          {
+            "id": 26,
+            "strategy": 1,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 332,
+            "kills": 363,
+            "goldSpent": 6662,
+            "types": {
+              "crossbow": 2,
+              "archer": 4,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6637
+          },
+          {
+            "id": 26,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 12,
+            "time": 307,
+            "kills": 363,
+            "goldSpent": 6666,
+            "types": {
+              "cannon": 2,
+              "archer": 6,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 7,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6149
+          }
+        ]
+      },
+      {
+        "level": 27,
+        "runs": 3,
+        "wins": 1,
+        "losses": 2,
+        "winPercent": 33.333333333333336,
+        "averageLife": 2,
+        "averageStars": 0.3333333333333333,
+        "averageWave": 5.666666666666667,
+        "averageSpent": 2967,
+        "details": [
+          {
+            "id": 27,
+            "strategy": 0,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 3,
+            "time": 132,
+            "kills": 68,
+            "goldSpent": 1425,
+            "types": {
+              "archer": 4,
+              "arcane": 1,
+              "crossbow": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 3,
+              "wrath": 3
+            },
+            "cause": "lose",
+            "finite": true,
+            "steps": 2632
+          },
+          {
+            "id": 27,
+            "strategy": 1,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 3,
+            "time": 127,
+            "kills": 71,
+            "goldSpent": 1475,
+            "types": {
+              "crossbow": 2,
+              "archer": 3,
+              "arcane": 2
+            },
+            "specs": {},
+            "powers": {
+              "meteor": 3,
+              "blizzard": 3,
+              "wrath": 3
+            },
+            "cause": "lose",
+            "finite": true,
+            "steps": 2550
+          },
+          {
+            "id": 27,
+            "strategy": 2,
+            "result": "win",
+            "life": 6,
+            "stars": 1,
+            "wave": 11,
+            "time": 339,
+            "kills": 309,
+            "goldSpent": 6001,
+            "types": {
+              "cannon": 2,
+              "archer": 5,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 7
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 6778
+          }
+        ]
+      },
+      {
+        "level": 28,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 15.666666666666666,
+        "averageStars": 2.3333333333333335,
+        "averageWave": 13,
+        "averageSpent": 7399.666666666667,
+        "details": [
+          {
+            "id": 28,
+            "strategy": 0,
+            "result": "win",
+            "life": 14,
+            "stars": 2,
+            "wave": 13,
+            "time": 388,
+            "kills": 389,
+            "goldSpent": 7394,
+            "types": {
+              "archer": 5,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 9,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7769
+          },
+          {
+            "id": 28,
+            "strategy": 1,
+            "result": "win",
+            "life": 13,
+            "stars": 2,
+            "wave": 13,
+            "time": 401,
+            "kills": 388,
+            "goldSpent": 7332,
+            "types": {
+              "crossbow": 2,
+              "archer": 6,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 9,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8018
+          },
+          {
+            "id": 28,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 13,
+            "time": 353,
+            "kills": 391,
+            "goldSpent": 7473,
+            "types": {
+              "cannon": 3,
+              "archer": 6,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1,
+              "cannonA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7058
+          }
+        ]
+      },
+      {
+        "level": 29,
+        "runs": 3,
+        "wins": 3,
+        "losses": 0,
+        "winPercent": 100,
+        "averageLife": 9.333333333333334,
+        "averageStars": 1.6666666666666667,
+        "averageWave": 14,
+        "averageSpent": 8676,
+        "details": [
+          {
+            "id": 29,
+            "strategy": 0,
+            "result": "win",
+            "life": 4,
+            "stars": 1,
+            "wave": 14,
+            "time": 402,
+            "kills": 392,
+            "goldSpent": 8602,
+            "types": {
+              "archer": 7,
+              "arcane": 2,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 7,
+              "blizzard": 9,
+              "wrath": 9
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8038
+          },
+          {
+            "id": 29,
+            "strategy": 1,
+            "result": "win",
+            "life": 4,
+            "stars": 1,
+            "wave": 14,
+            "time": 428,
+            "kills": 393,
+            "goldSpent": 8601,
+            "types": {
+              "crossbow": 3,
+              "archer": 8,
+              "arcane": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "crossbowB": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 8,
+              "blizzard": 10,
+              "wrath": 9
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 8554
+          },
+          {
+            "id": 29,
+            "strategy": 2,
+            "result": "win",
+            "life": 20,
+            "stars": 3,
+            "wave": 14,
+            "time": 358,
+            "kills": 405,
+            "goldSpent": 8825,
+            "types": {
+              "cannon": 3,
+              "archer": 5,
+              "lightning": 2
+            },
+            "specs": {
+              "cannonB": 1,
+              "archerA": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1,
+              "cannonA": 1
+            },
+            "powers": {
+              "meteor": 6,
+              "blizzard": 8,
+              "wrath": 8
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 7155
+          }
+        ]
+      },
+      {
+        "level": 30,
+        "runs": 3,
+        "wins": 2,
+        "losses": 1,
+        "winPercent": 66.66666666666667,
+        "averageLife": 11.333333333333334,
+        "averageStars": 1.3333333333333333,
+        "averageWave": 14.666666666666666,
+        "averageSpent": 9971,
+        "details": [
+          {
+            "id": 30,
+            "strategy": 0,
+            "result": "win",
+            "life": 18,
+            "stars": 2,
+            "wave": 15,
+            "time": 608,
+            "kills": 460,
+            "goldSpent": 9934,
+            "types": {
+              "archer": 7,
+              "arcane": 3,
+              "crossbow": 2
+            },
+            "specs": {
+              "archerB": 1,
+              "arcaneA": 1,
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "crossbowA": 1
+            },
+            "powers": {
+              "meteor": 11,
+              "wrath": 13,
+              "blizzard": 14
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 12163
+          },
+          {
+            "id": 30,
+            "strategy": 1,
+            "result": "win",
+            "life": 16,
+            "stars": 2,
+            "wave": 15,
+            "time": 634,
+            "kills": 458,
+            "goldSpent": 9977,
+            "types": {
+              "crossbow": 2,
+              "archer": 7,
+              "arcane": 2
+            },
+            "specs": {
+              "crossbowB": 1,
+              "archerA": 1,
+              "arcaneB": 1,
+              "archerB": 1,
+              "arcaneA": 1
+            },
+            "powers": {
+              "meteor": 11,
+              "wrath": 13,
+              "blizzard": 15
+            },
+            "cause": "win",
+            "finite": true,
+            "steps": 12686
+          },
+          {
+            "id": 30,
+            "strategy": 2,
+            "result": "lose",
+            "life": 0,
+            "stars": 0,
+            "wave": 14,
+            "time": 597,
+            "kills": 460,
+            "goldSpent": 10002,
+            "types": {
+              "cannon": 4,
+              "archer": 6,
+              "lightning": 2
+            },
+            "specs": {
+              "archerA": 1,
+              "cannonB": 1,
+              "lightningB": 1,
+              "archerB": 1,
+              "lightningA": 1,
+              "cannonA": 1
+            },
+            "powers": {
+              "meteor": 10,
+              "wrath": 12,
+              "blizzard": 14
+            },
+            "cause": "boss",
+            "finite": true,
+            "steps": 11949
+          }
+        ]
+      }
+    ]
+  },
+  "endless": {
+    "generation": [
+      {
+        "map": 1,
+        "waves": 100,
+        "valid": 100,
+        "bosses": 10,
+        "finite": true,
+        "pass": true
+      },
+      {
+        "map": 2,
+        "waves": 100,
+        "valid": 100,
+        "bosses": 10,
+        "finite": true,
+        "pass": true
+      },
+      {
+        "map": 3,
+        "waves": 100,
+        "valid": 100,
+        "bosses": 10,
+        "finite": true,
+        "pass": true
+      }
+    ],
+    "actualEngineTrials": [
+      {
+        "id": 10,
+        "strategy": 2,
+        "result": "lose",
+        "life": 0,
+        "stars": 0,
+        "wave": 69,
+        "time": 2013,
+        "kills": 3004,
+        "goldSpent": 53865,
+        "types": {
+          "cannon": 20,
+          "archer": 23,
+          "lightning": 13
+        },
+        "specs": {
+          "archerA": 1,
+          "cannonB": 1,
+          "lightningB": 1,
+          "cannonA": 1,
+          "archerB": 1,
+          "lightningA": 1
+        },
+        "powers": {
+          "meteor": 34,
+          "blizzard": 45
+        },
+        "cause": "boss",
+        "finite": true,
+        "steps": 40253
+      },
+      {
+        "id": 20,
+        "strategy": 2,
+        "result": "lose",
+        "life": 0,
+        "stars": 0,
+        "wave": 9,
+        "time": 358,
+        "kills": 266,
+        "goldSpent": 5749,
+        "types": {
+          "cannon": 2,
+          "archer": 6,
+          "lightning": 2
+        },
+        "specs": {
+          "cannonB": 1,
+          "archerA": 1,
+          "lightningB": 1,
+          "archerB": 1,
+          "lightningA": 1
+        },
+        "powers": {
+          "meteor": 6,
+          "blizzard": 8,
+          "wrath": 8
+        },
+        "cause": "boss",
+        "finite": true,
+        "steps": 7161
+      },
+      {
+        "id": 30,
+        "strategy": 2,
+        "result": "lose",
+        "life": 0,
+        "stars": 0,
+        "wave": 9,
+        "time": 338,
+        "kills": 318,
+        "goldSpent": 6446,
+        "types": {
+          "cannon": 2,
+          "archer": 6,
+          "lightning": 2
+        },
+        "specs": {
+          "cannonB": 1,
+          "archerA": 1,
+          "lightningB": 1,
+          "archerB": 1,
+          "lightningA": 1
+        },
+        "powers": {
+          "meteor": 6,
+          "blizzard": 8,
+          "wrath": 7
+        },
+        "cause": "boss",
+        "finite": true,
+        "steps": 6767
+      }
+    ]
+  },
+  "performance": {
+    "steps": 200,
+    "towers": 30,
+    "elapsedMs": 412,
+    "remaining": 69,
+    "finite": true
+  },
+  "uiSmoke": {
+    "environment": "Mock DOM and Canvas API; not a real browser",
+    "actions": 16,
+    "passed": 16,
+    "renderMaps": 30,
+    "towerVariants": 70
+  },
+  "limitations": [
+    "Visual and interaction testing on real browser/mobile devices not performed.",
+    "Campaign simulation uses three deterministic heuristics; repeated trials with same strategy are not statistically independent.",
+    "Endless generation verified over 100 waves/map; actual runs may end earlier.",
+    "No guaranteed final difficulty balance."
+  ]
+}
