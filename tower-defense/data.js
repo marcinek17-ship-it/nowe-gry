@@ -35,7 +35,7 @@ const layouts=[
 ["0,1 4,1 4,6 11,6 11,3 15,3"],
 ["0,7 5,7 5,1 9,1 9,4 15,4"],
 ["0,3 3,3 3,7 8,7 8,2 15,2","0,3 3,3 3,1 11,1 11,2 15,2"],
-["0,2 4,2 10,7 13,7 13,3 15,3"],
+["0,2 2,2 2,7 5,7 9,2 12,2 12,7 15,7"],
 ["0,8 4,8 4,3 11,3 11,8 15,8"],
 ["0,1 2,1 2,7 6,7 6,3 12,3 12,8 15,8"],
 ["0,4 5,4 5,1 12,1 12,6 15,6","0,8 8,8 8,4 12,4 12,6 15,6"],
@@ -45,7 +45,7 @@ const layouts=[
 ["0,2 4,2 4,8 10,8 10,3 15,3"],
 ["0,7 2,7 2,3 9,3 9,8 15,8","0,1 7,1 7,3 9,3 9,8 15,8"],
 ["0,5 3,5 3,1 12,1 12,8 15,8"],
-["0,2 4,2 11,8 13,8 13,4 15,4","0,7 3,7 3,4 9,4 9,8 13,8 13,4 15,4"],
+["0,1 3,1 3,5 5,5 10,2 13,2 13,8 15,8","0,7 4,7 4,3 8,3 8,8 15,8"],
 ["0,4 2,4 2,8 8,8 8,1 13,1 13,5 15,5"],
 ["0,1 5,1 5,5 2,5 2,8 11,8 11,3 15,3"],
 ["0,3 5,3 11,7 11,1 15,1","0,8 7,8 7,5 13,5 13,8 15,8"],
@@ -65,7 +65,7 @@ const endlessMaps=[
 {...levels[19],routes:[parse("0,3 4,3 4,8 9,8 9,2 13,2 13,6 15,6"),parse("0,7 2,7 2,1 7,1 7,5 13,5 13,6 15,6")],mode:"free",mechanics:["ice","rune","portal","fork"]},
 {...levels[29],routes:[parse("0,1 5,1 5,5 10,5 10,8 15,8"),parse("0,8 3,8 3,3 9,3 9,6 15,6"),parse("0,4 2,4 2,7 7,7 7,1 13,1 13,4 15,4")],mode:"mixed",mechanics:["crystal","geyser","hidden","fork"]}
 ];for(const m of [...levels,...endlessMaps]){
-m.portals=m.mechanics.includes("portal")?m.routes.map((r,route)=>{let idx=r.findIndex((p,i)=>i>0&&p[0]!==r[i-1][0]&&p[1]!==r[i-1][1]);if(idx<1)idx=2;let from=0;for(let i=1;i<idx;i++)from+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return {route,index:idx,from,to:from+Math.hypot(r[idx][0]-r[idx-1][0],r[idx][1]-r[idx-1][1]),entrance:r[idx-1],exit:r[idx]}}):[];
+m.portals=m.mechanics.includes("portal")?m.routes.map((r,route)=>{let idx=r.findIndex((p,i)=>i>0&&p[0]!==r[i-1][0]&&p[1]!==r[i-1][1]);if(idx<1&&route!==0)return null;if(idx<1)idx=2;let from=0;for(let i=1;i<idx;i++)from+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return {route,index:idx,from,to:from+Math.hypot(r[idx][0]-r[idx-1][0],r[idx][1]-r[idx-1][1]),entrance:r[idx-1],exit:r[idx]}}).filter(Boolean):[];
 m.bridge=m.mechanics.includes("bridge")?{x:m.id===4?8:7}:null;
 m.hiddenWave=m.mechanics.includes("hidden")?Math.ceil(m.waves.length/2):0;
 m.zones={ice:[5,9],swamp:[6,9]};
