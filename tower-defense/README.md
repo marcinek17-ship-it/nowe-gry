@@ -87,3 +87,15 @@ This is a playable V1 baseline rather than final production quality. In particul
 - No advertising, Android packaging, online ranking or automatic merge to main.
 
 All development is isolated to the tower-defense branch.
+
+## Stage 2 — visual rebuild
+
+New artwork is isolated under `art/`: terrain.js contains 30 campaign and 3 endless scene profiles and decorative landmarks; towers.js caches seven variants each of archer and cannon; kingdom.svg and world-*.svg contain original illustrated menu/campaign art; icons.svg contains shared icons. art-ui.css overrides the base UI. Gameplay files, level routes, placements, parameters, progression, existing enemy rendering and action handler are unchanged. Existing localStorage saves remain compatible (same origin/port and storage key).
+
+Verification: 202/202 existing tests, 33/33 mock map renders, 14/14 mock starter sprite checks, 27/27 mock UI actions. See visual-report.json. No actual browser visual/FPS/viewport QA was performed. For real-browser pixel and drawing checks use the developer console:
+
+```js
+import('./art/visual-checks.js').then(m => m.runVisualChecks())
+```
+
+This optional check does not alter progress. Results depend on the browser and hardware; it is not a substitute for human visual inspection.

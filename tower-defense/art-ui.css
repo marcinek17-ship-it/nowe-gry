@@ -80,3 +80,5 @@ h3{font-size:1.13rem}small{color:#c3c4b1}
 
 /* Keep map visible and avoid long chapter titles crowding the controls. */
 @media(max-width:400px){.hero .mode-grid{grid-template-columns:1fr}.mode-grid .menu-tile{min-height:64px}.hero-heading h1{font-size:3rem}.chapter .node{width:29px;height:29px}.chapter .node-num{font-size:12px}.chapter .node small{font-size:6px}.hud{justify-content:flex-start}.hud #wave{margin-right:auto}.hud .wave-start{flex:1}.hero-brand{font-size:.67rem}}
+
+.chapter .node .art-icon{position:static;inset:auto;flex:none}

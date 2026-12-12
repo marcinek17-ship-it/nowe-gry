@@ -1,0 +1,581 @@
+{
+  "scope": "Stage 2, visuals only",
+  "engineChecks": {
+    "total": 202,
+    "passed": 202,
+    "failed": []
+  },
+  "mapMock": [
+    {
+      "id": 1,
+      "pass": true,
+      "backgroundMockMs": 31,
+      "backgroundMockCalls": 30847,
+      "frameMockCalls": 2532,
+      "theme": "forest",
+      "decorated": 50,
+      "landmarks": 3
+    },
+    {
+      "id": 2,
+      "pass": true,
+      "backgroundMockMs": 24,
+      "backgroundMockCalls": 31476,
+      "frameMockCalls": 4,
+      "theme": "meadow",
+      "decorated": 62,
+      "landmarks": 3
+    },
+    {
+      "id": 3,
+      "pass": true,
+      "backgroundMockMs": 24,
+      "backgroundMockCalls": 32925,
+      "frameMockCalls": 2316,
+      "theme": "oldwood",
+      "decorated": 47,
+      "landmarks": 3
+    },
+    {
+      "id": 4,
+      "pass": true,
+      "backgroundMockMs": 24,
+      "backgroundMockCalls": 29243,
+      "frameMockCalls": 2228,
+      "theme": "river",
+      "decorated": 38,
+      "landmarks": 3
+    },
+    {
+      "id": 5,
+      "pass": true,
+      "backgroundMockMs": 23,
+      "backgroundMockCalls": 31942,
+      "frameMockCalls": 1292,
+      "theme": "camp",
+      "decorated": 43,
+      "landmarks": 3
+    },
+    {
+      "id": 6,
+      "pass": true,
+      "backgroundMockMs": 23,
+      "backgroundMockCalls": 29863,
+      "frameMockCalls": 2904,
+      "theme": "ruins",
+      "decorated": 39,
+      "landmarks": 3
+    },
+    {
+      "id": 7,
+      "pass": true,
+      "backgroundMockMs": 25,
+      "backgroundMockCalls": 30018,
+      "frameMockCalls": 1904,
+      "theme": "hills",
+      "decorated": 47,
+      "landmarks": 3
+    },
+    {
+      "id": 8,
+      "pass": true,
+      "backgroundMockMs": 22,
+      "backgroundMockCalls": 29113,
+      "frameMockCalls": 247,
+      "theme": "enchanted",
+      "decorated": 25,
+      "landmarks": 3
+    },
+    {
+      "id": 9,
+      "pass": true,
+      "backgroundMockMs": 22,
+      "backgroundMockCalls": 30520,
+      "frameMockCalls": 3174,
+      "theme": "village",
+      "decorated": 40,
+      "landmarks": 3
+    },
+    {
+      "id": 10,
+      "pass": true,
+      "backgroundMockMs": 23,
+      "backgroundMockCalls": 30612,
+      "frameMockCalls": 2004,
+      "theme": "citadel",
+      "decorated": 23,
+      "landmarks": 3
+    },
+    {
+      "id": 11,
+      "pass": true,
+      "backgroundMockMs": 22,
+      "backgroundMockCalls": 27681,
+      "frameMockCalls": 4,
+      "theme": "snowforest",
+      "decorated": 44,
+      "landmarks": 3
+    },
+    {
+      "id": 12,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 26660,
+      "frameMockCalls": 2451,
+      "theme": "frozen",
+      "decorated": 47,
+      "landmarks": 3
+    },
+    {
+      "id": 13,
+      "pass": true,
+      "backgroundMockMs": 26,
+      "backgroundMockCalls": 28424,
+      "frameMockCalls": 2148,
+      "theme": "mountain",
+      "decorated": 43,
+      "landmarks": 3
+    },
+    {
+      "id": 14,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 25865,
+      "frameMockCalls": 10,
+      "theme": "wintervillage",
+      "decorated": 44,
+      "landmarks": 3
+    },
+    {
+      "id": 15,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 26483,
+      "frameMockCalls": 2612,
+      "theme": "cave",
+      "decorated": 38,
+      "landmarks": 3
+    },
+    {
+      "id": 16,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 27296,
+      "frameMockCalls": 4052,
+      "theme": "snowfort",
+      "decorated": 37,
+      "landmarks": 3
+    },
+    {
+      "id": 17,
+      "pass": true,
+      "backgroundMockMs": 22,
+      "backgroundMockCalls": 28234,
+      "frameMockCalls": 4,
+      "theme": "crystalvalley",
+      "decorated": 23,
+      "landmarks": 3
+    },
+    {
+      "id": 18,
+      "pass": true,
+      "backgroundMockMs": 24,
+      "backgroundMockCalls": 28620,
+      "frameMockCalls": 1676,
+      "theme": "snowvalley",
+      "decorated": 36,
+      "landmarks": 3
+    },
+    {
+      "id": 19,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 26477,
+      "frameMockCalls": 2392,
+      "theme": "icewaste",
+      "decorated": 38,
+      "landmarks": 3
+    },
+    {
+      "id": 20,
+      "pass": true,
+      "backgroundMockMs": 21,
+      "backgroundMockCalls": 27948,
+      "frameMockCalls": 172,
+      "theme": "icecitadel",
+      "decorated": 40,
+      "landmarks": 3
+    },
+    {
+      "id": 21,
+      "pass": true,
+      "backgroundMockMs": 18,
+      "backgroundMockCalls": 20868,
+      "frameMockCalls": 2432,
+      "theme": "burnt",
+      "decorated": 38,
+      "landmarks": 3
+    },
+    {
+      "id": 22,
+      "pass": true,
+      "backgroundMockMs": 19,
+      "backgroundMockCalls": 22943,
+      "frameMockCalls": 2126,
+      "theme": "ravine",
+      "decorated": 37,
+      "landmarks": 3
+    },
+    {
+      "id": 23,
+      "pass": true,
+      "backgroundMockMs": 24,
+      "backgroundMockCalls": 22901,
+      "frameMockCalls": 253,
+      "theme": "lava",
+      "decorated": 42,
+      "landmarks": 3
+    },
+    {
+      "id": 24,
+      "pass": true,
+      "backgroundMockMs": 16,
+      "backgroundMockCalls": 23821,
+      "frameMockCalls": 1779,
+      "theme": "shattered",
+      "decorated": 29,
+      "landmarks": 3
+    },
+    {
+      "id": 25,
+      "pass": true,
+      "backgroundMockMs": 16,
+      "backgroundMockCalls": 21929,
+      "frameMockCalls": 2168,
+      "theme": "fissures",
+      "decorated": 32,
+      "landmarks": 3
+    },
+    {
+      "id": 26,
+      "pass": true,
+      "backgroundMockMs": 15,
+      "backgroundMockCalls": 21373,
+      "frameMockCalls": 801,
+      "theme": "ashforest",
+      "decorated": 27,
+      "landmarks": 3
+    },
+    {
+      "id": 27,
+      "pass": true,
+      "backgroundMockMs": 19,
+      "backgroundMockCalls": 24110,
+      "frameMockCalls": 1682,
+      "theme": "underground",
+      "decorated": 29,
+      "landmarks": 3
+    },
+    {
+      "id": 28,
+      "pass": true,
+      "backgroundMockMs": 18,
+      "backgroundMockCalls": 24622,
+      "frameMockCalls": 1776,
+      "theme": "ashcrystal",
+      "decorated": 25,
+      "landmarks": 3
+    },
+    {
+      "id": 29,
+      "pass": true,
+      "backgroundMockMs": 17,
+      "backgroundMockCalls": 23218,
+      "frameMockCalls": 632,
+      "theme": "volcano",
+      "decorated": 33,
+      "landmarks": 3
+    },
+    {
+      "id": 30,
+      "pass": true,
+      "backgroundMockMs": 19,
+      "backgroundMockCalls": 25299,
+      "frameMockCalls": 1389,
+      "theme": "dragon",
+      "decorated": 15,
+      "landmarks": 3
+    },
+    {
+      "id": 31,
+      "pass": true,
+      "backgroundMockMs": 20,
+      "backgroundMockCalls": 29231,
+      "frameMockCalls": 3059,
+      "theme": "wilds",
+      "decorated": 34,
+      "landmarks": 3
+    },
+    {
+      "id": 32,
+      "pass": true,
+      "backgroundMockMs": 20,
+      "backgroundMockCalls": 28756,
+      "frameMockCalls": 178,
+      "theme": "glacier",
+      "decorated": 27,
+      "landmarks": 3
+    },
+    {
+      "id": 33,
+      "pass": true,
+      "backgroundMockMs": 19,
+      "backgroundMockCalls": 26425,
+      "frameMockCalls": 1145,
+      "theme": "caldera",
+      "decorated": 12,
+      "landmarks": 3
+    }
+  ],
+  "towerVariantsMock": [
+    {
+      "id": "archer",
+      "l": 1,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 2,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 3,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 4,
+      "b": "A",
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 4,
+      "b": "B",
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 5,
+      "b": "A",
+      "pass": true
+    },
+    {
+      "id": "archer",
+      "l": 5,
+      "b": "B",
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 1,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 2,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 3,
+      "b": null,
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 4,
+      "b": "A",
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 4,
+      "b": "B",
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 5,
+      "b": "A",
+      "pass": true
+    },
+    {
+      "id": "cannon",
+      "l": 5,
+      "b": "B",
+      "pass": true
+    }
+  ],
+  "uiMock": [
+    {
+      "cmd": "lang:pl",
+      "screen": "menu",
+      "pass": true
+    },
+    {
+      "cmd": "campaign",
+      "screen": "campaign",
+      "pass": true
+    },
+    {
+      "cmd": "chapter:1",
+      "screen": "campaign",
+      "pass": true
+    },
+    {
+      "cmd": "chapter:1",
+      "screen": "campaign",
+      "pass": true
+    },
+    {
+      "cmd": "chapter:-1",
+      "screen": "campaign",
+      "pass": true
+    },
+    {
+      "cmd": "chapter:-1",
+      "screen": "campaign",
+      "pass": true
+    },
+    {
+      "cmd": "level:1",
+      "screen": "level",
+      "pass": true
+    },
+    {
+      "cmd": "start:1:0",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "build:0",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "cancel",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "wave",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "pause",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "exit",
+      "screen": "menu",
+      "pass": true
+    },
+    {
+      "cmd": "resume",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "exit",
+      "screen": "menu",
+      "pass": true
+    },
+    {
+      "cmd": "settings",
+      "screen": "settings",
+      "pass": true
+    },
+    {
+      "cmd": "lang:en",
+      "screen": "settings",
+      "pass": true
+    },
+    {
+      "cmd": "menu",
+      "screen": "menu",
+      "pass": true
+    },
+    {
+      "cmd": "pedia",
+      "screen": "pedia",
+      "pass": true
+    },
+    {
+      "cmd": "achievements",
+      "screen": "achievements",
+      "pass": true
+    },
+    {
+      "cmd": "stats",
+      "screen": "stats",
+      "pass": true
+    },
+    {
+      "cmd": "help",
+      "screen": "help",
+      "pass": true
+    },
+    {
+      "cmd": "talents",
+      "screen": "talents",
+      "pass": true
+    },
+    {
+      "cmd": "endless",
+      "screen": "endless",
+      "pass": true
+    },
+    {
+      "cmd": "endlevel:10",
+      "screen": "level",
+      "pass": true
+    },
+    {
+      "cmd": "start:10:1",
+      "screen": "game",
+      "pass": true
+    },
+    {
+      "cmd": "exit",
+      "screen": "menu",
+      "pass": true
+    }
+  ],
+  "buildAndUpgradeMock": {
+    "built": true,
+    "gold": 280,
+    "upgraded": true
+  },
+  "portraitsMock": 19,
+  "enginePerformance": {
+    "steps": 200,
+    "towers": 30,
+    "elapsedMs": 431,
+    "remaining": 69,
+    "finite": true
+  },
+  "limitations": [
+    "Mock Canvas/DOM execution, no real-browser screenshot, resolution or GPU/FPS measurements.",
+    "SVG files are original vector illustrations, battlefield and towers use procedural cached artwork, not hand-painted PNG sprites.",
+    "All gameplay settings and save keys retained. Perceived visual quality needs user testing."
+  ]
+}
