@@ -5,6 +5,11 @@ export const BIOMES=[
 ['#a8c0c6','#e1e9e4','#728d9e','snowforest','forest',.72],['#96bbc5','#e3edf0','#648caa','frozen','water',.3],['#a0b6c3','#dbe7e9','#627c99','mountain','rock',.44],['#b4c9cf','#e6e9e5','#708d9d','wintervillage','house',.45],['#789eaf','#c7e4ea','#4c6f88','cave','crystal',.33],['#a4bac4','#d8e6e8','#5c788b','snowfort','ruin',.46],['#9bbac6','#d9e9ee','#64869e','crystalvalley','crystal',.4],['#b1c6c6','#e4ece9','#7b99a7','snowvalley','forest',.58],['#8bacbf','#d7ecf2','#597a97','icewaste','rock',.24],['#86b0c2','#deecf2','#52748f','icecitadel','fort',.43],
 ['#51433d','#92705a','#2e3332','burnt','forest',.65],['#51423d','#87604e','#302f37','ravine','rock',.3],['#5d4136','#94644c','#332e35','lava','water',.3],['#56474a','#927568','#2d303a','shattered','ruin',.45],['#634136','#a1684c','#302d36','fissures','crystal',.25],['#483c39','#806553','#2b2d32','ashforest','forest',.75],['#4a414b','#806e79','#2b2b36','underground','ruin',.44],['#53445b','#8a6981','#2c293a','ashcrystal','crystal',.4],['#68463b','#a36a4b','#342c31','volcano','water',.27],['#543a3d','#99624f','#282c33','dragon','fort',.35]
 ];
+const LANDMARKS=[
+[[2,2],[8,2],[13,8]],[[3,8],[9,1],[13,7]],[[2,2],[6,8],[13,3]],[[2,8],[11,1],[13,8]],[[2,1],[8,1],[14,7]],[[2,2],[7,7],[13,2]],[[3,8],[9,1],[13,3]],[[2,2],[8,5],[13,8]],[[3,1],[9,8],[13,1]],[[2,8],[7,1],[13,7]],
+[[2,1],[9,8],[13,1]],[[2,8],[9,4],[13,1]],[[3,1],[8,8],[13,1]],[[2,2],[8,8],[13,3]],[[3,2],[8,1],[13,5]],[[2,8],[7,1],[13,7]],[[2,1],[8,8],[13,2]],[[2,3],[8,1],[13,8]],[[2,8],[8,1],[13,7]],[[2,1],[8,7],[13,1]],
+[[2,1],[8,8],[13,1]],[[2,8],[8,1],[13,7]],[[2,1],[8,6],[13,2]],[[2,8],[8,1],[13,7]],[[2,2],[8,8],[13,1]],[[2,8],[8,1],[13,7]],[[2,1],[8,8],[13,2]],[[2,8],[8,1],[13,7]],[[2,1],[8,7],[13,2]],[[2,2],[8,8],[13,2]]
+];
 const ENDLESS=[['#6d8d4a','#a7bb72','#354f34','wilds','forest',.58],['#9cb9c8','#e1eff0','#5b7d99','glacier','crystal',.48],['#67483e','#a47558','#352d37','caldera','water',.38]];
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const mix=(a,b,t)=>'rgb('+rgb(a).map((n,i)=>Math.round(n+(rgb(b)[i]-n)*t)).join(',')+')';
@@ -46,13 +51,17 @@ if(m.bridge){let x=(m.bridge.x+.5)*60,pts=Array.from({length:21},(_,i)=>[x-26+Ma
 // Big decorative footprints only on cells which the simulation does not expose as sites or roads.
 const safe=(x,y)=>x>=0&&x<16&&y>=0&&y<10&&m.bridge?.x!==x&&!g.sites.some(s=>s.x===x&&s.y===y)&&m.routes.every(p=>routeDistance({x,y},p)>1.05);
 let cells=[];for(let y=0;y<10;y++)for(let x=0;x<16;x++)if(safe(x,y))cells.push({x,y});
-let clusters=Array.from({length:4},()=>({x:r()*16,y:r()*10}));let score=q=>Math.min(...clusters.map(a=>Math.hypot(q.x-a.x,q.y-a.y)));
+let anchors=g.endless?[[2,2],[8,8],[13,2]]:LANDMARKS[m.id-1],chosen=new Set();for(let [x,y] of anchors){let q=cells.filter(c=>!chosen.has(c)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(q)chosen.add(q)}
+let clusters=anchors.map(([x,y])=>({x,y})).concat([{x:r()*16,y:r()*10}]);let score=q=>Math.min(...clusters.map(a=>Math.hypot(q.x-a.x,q.y-a.y)));
 cells.sort((a,b)=>a.y-b.y||a.x-b.x);let landmarkCount=0;
-for(let q of cells){let {x,y}=q,px=(x+.5)*60,py=(y+.5)*60,v=r(),near=score(q),cluster=near<2.8;let landmark=landmarkCount<3&&(v<.2||landmarkCount===0&&v<.55);
-if(landmark){landmarkCount++;if(feature==='water')pool(c,px,py,25,20,ch,r);else if(feature==='house'||feature==='camp')house(c,px,py,.82,ch,r);else if(feature==='ruin'||feature==='fort')ruin(c,px,py,.85,ch,r,feature==='fort');else if(feature==='crystal')crystal(c,px,py,.9,ch);else if(feature==='rock')rock(c,px,py,1.1,r,ch);else tree(c,px,py,.85,r,ch,v<.1?'pine':'oak');continue}
+for(let q of cells){let {x,y}=q,px=(x+.5)*60,py=(y+.5)*60,v=r(),near=score(q),cluster=near<2.8;let landmark=chosen.has(q);
+if(landmark){landmarkCount++;if(feature==='water')pool(c,px,py,25,20,ch,r);else if(feature==='camp'){shadow(c,px,py+5,28,12);polygon(c,[[px-24,py+10],[px-11,py-29],[px+13,py-26],[px+24,py+10]],'#b49a69','#6b5b43');polygon(c,[[px-11,py-29],[px+13,py-26],[px+24,py+10],[px+4,py+6]],'#88744f');line(c,[[px-11,py-29],[px+4,py+6]],'#4e4537',1.8);polygon(c,[[px-4,py+9],[px+4,py-9],[px+11,py+9]],'#453d35');for(let i=0;i<5;i++)rock(c,px-22+i*9,py+13,.2,r,ch)}else if(feature==='house')house(c,px,py,.82,ch,r);else if(feature==='ruin'||feature==='fort')ruin(c,px,py,.85,ch,r,feature==='fort');else if(feature==='crystal')crystal(c,px,py,.9,ch);else if(feature==='rock')rock(c,px,py,1.1,r,ch);else tree(c,px,py,.85,r,ch,v<.1?'pine':'oak');continue}
 if(cluster&&v<density){tree(c,px+(r()-.5)*7,py,.65+r()*.16,r,ch,r()<.42?'pine':'oak');if(v<.17)shrubs(c,px+12,py+13,r,ch)}else if(v<.35)rock(c,px,py,.4+r()*.38,r,ch);else if(v<.6)shrubs(c,px,py,r,ch);else if(v<.72&&ch===0)stump(c,px,py,r);else if(v<.82&&feature==='crystal')crystal(c,px,py,.45,ch);
 }
 road(c,m,ch,r);
+// Mark existing simulation speed zones, never invent collision or alter path coordinates.
+for(const [kind,min,max,colors] of [['ice',5,9,['#a6d9e3','#eaf9f4']],['swamp',6,9,['#6d886c','#b2c19a']]])if(m.mechanics.includes(kind)){
+c.save();c.beginPath();c.rect((min+.5)*60,0,(max-min)*60,600);c.clip();for(let [j,route] of m.routes.entries()){let p=m.portals?.find(p=>p.route===j);c.beginPath();route.forEach(([x,y],i)=>{let a=(x+.5)*60,b=(y+.5)*60;i&&i!==p?.index?c.lineTo(a,b):c.moveTo(a,b)});c.lineCap='round';c.lineJoin='round';c.strokeStyle=colors[0]+'b0';c.lineWidth=28;c.stroke();c.strokeStyle=colors[1]+'55';c.lineWidth=15;c.stroke()}c.restore()}
 if(m.bridge)for(let route of m.routes)for(let i=1;i<route.length;i++){let a=route[i-1],b=route[i],xx=m.bridge.x;if(a[1]===b[1]&&Math.min(a[0],b[0])<=xx&&Math.max(a[0],b[0])>=xx){let x=(xx+.5)*60,y=(a[1]+.5)*60;shadow(c,x,y+13,32,11);c.fillStyle='#735c42';c.fillRect(x-32,y-23,64,46);for(let j=-29;j<31;j+=7){c.fillStyle=j%2?'#b79969':'#c3a97a';c.fillRect(x+j,y-20,6,40);line(c,[[x+j+1,y-17],[x+j+4,y+17]],'#72563866',.8)}for(let j of [-23,21]){line(c,[[x-34,y+j],[x+34,y+j]],'#594b3d',5);line(c,[[x-34,y+j-2],[x+34,y+j-2]],'#e3c18d',2);for(let k=-30;k<=30;k+=15)ellipse(c,x+k,y+j,2.5,2.5,'#d4ba91','#6b5640')}}}
 let gates=new Set();for(let route of m.routes)for(let [p,base] of [[route[0],false],[route.at(-1),true]]){let key=p.join(',')+base;if(!gates.has(key)){gate(c,(p[0]+.5)*60,(p[1]+.5)*60,base,ch);gates.add(key)}}
 // Soft vignette, not a blocking overlay.
