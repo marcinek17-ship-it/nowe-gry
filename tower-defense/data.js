@@ -64,5 +64,10 @@ const endlessMaps=[
 {...levels[9],routes:[parse("0,2 3,2 3,7 8,7 8,2 12,2 12,5 15,5"),parse("0,8 6,8 6,4 12,4 12,5 15,5")],mode:"mixed",mechanics:["hill","magic","fork","remove"]},
 {...levels[19],routes:[parse("0,3 4,3 4,8 9,8 9,2 13,2 13,6 15,6"),parse("0,7 2,7 2,1 7,1 7,5 13,5 13,6 15,6")],mode:"free",mechanics:["ice","rune","portal","fork"]},
 {...levels[29],routes:[parse("0,1 5,1 5,5 10,5 10,8 15,8"),parse("0,8 3,8 3,3 9,3 9,6 15,6"),parse("0,4 2,4 2,7 7,7 7,1 13,1 13,4 15,4")],mode:"mixed",mechanics:["crystal","geyser","hidden","fork"]}
-];return {title:"Tower Defense",towers,enemies,powers,chapters,talentNames,levels,endlessMaps};
+];for(const m of [...levels,...endlessMaps]){
+m.portals=m.mechanics.includes("portal")?m.routes.map((r,route)=>{let idx=r.findIndex((p,i)=>i>0&&p[0]!==r[i-1][0]&&p[1]!==r[i-1][1]);if(idx<1)idx=2;let from=0;for(let i=1;i<idx;i++)from+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return {route,index:idx,from,to:from+Math.hypot(r[idx][0]-r[idx-1][0],r[idx][1]-r[idx-1][1]),entrance:r[idx-1],exit:r[idx]}}):[];
+m.bridge=m.mechanics.includes("bridge")?{x:m.id===4?8:7}:null;
+m.hiddenWave=m.mechanics.includes("hidden")?Math.ceil(m.waves.length/2):0;
+m.zones={ice:[5,9],swamp:[6,9]};
+}return {title:"Tower Defense",towers,enemies,powers,chapters,talentNames,levels,endlessMaps,assets:{towers:{},enemies:{}}};
 })();
